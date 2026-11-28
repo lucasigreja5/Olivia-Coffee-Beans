@@ -188,14 +188,8 @@
   ];
 
   function resolveGrind(brewMethod) {
-    if (brewMethod === 'espresso') {
-      return 'espresso';
-    }
-    if (brewMethod === 'pour-over') {
-      return 'pour-over';
-    }
-    if (brewMethod === 'french-press') {
-      return 'french-press';
+    if (brewMethod === 'espresso' || brewMethod === 'pour-over' || brewMethod === 'french-press') {
+      return 'ground';
     }
     return 'whole-bean';
   }
@@ -260,7 +254,7 @@
       productId: productId,
       grind: grind,
       size: productId === 'discovery-flight' ? '450g' : pacing.size,
-      cadence: pacing.cadence,
+      cadence: productId === 'discovery-flight' ? 'one-time' : pacing.cadence,
       reason: reason
     };
   }

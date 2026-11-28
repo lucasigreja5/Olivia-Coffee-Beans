@@ -75,6 +75,7 @@
   function buildEmbedUrl() {
     var url = new URL(window.location.href);
     url.searchParams.set('qa-embed', '1');
+    url.searchParams.set('_qa', String(Date.now()));
     return url.toString();
   }
 

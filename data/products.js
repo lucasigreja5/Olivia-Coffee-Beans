@@ -18,6 +18,11 @@
       fixedSize: false,
       defaultSize: '250g',
       image: 'assets/product-starter-pack.jpg',
+      sizeImages: {
+        '250g': 'assets/product-starter-pack.jpg',
+        '500g': 'assets/product-starter-pack-500g.jpg',
+        '1kg': 'assets/product-starter-pack-1kg.jpg'
+      },
       isKraftOverlay: false,
       priceUsd: 24.00,
       priceBrl: 119.00,
@@ -72,6 +77,11 @@
       fixedSize: false,
       defaultSize: '250g',
       image: 'assets/product-cerrado-gold.png',
+      sizeImages: {
+        '250g': 'assets/product-cerrado-gold.png',
+        '500g': 'assets/product-cerrado-gold-500g.jpg',
+        '1kg': 'assets/product-cerrado-gold-1kg.jpg'
+      },
       isKraftOverlay: false,
       priceUsd: 22.00,
       priceBrl: 109.00,
@@ -126,6 +136,11 @@
       fixedSize: false,
       defaultSize: '250g',
       image: 'assets/product-serra-verde.png',
+      sizeImages: {
+        '250g': 'assets/product-serra-verde.png',
+        '500g': 'assets/product-serra-verde-500g.jpg',
+        '1kg': 'assets/product-serra-verde-1kg.jpg'
+      },
       isKraftOverlay: false,
       priceUsd: 25.00,
       priceBrl: 124.00,
@@ -180,6 +195,11 @@
       fixedSize: false,
       defaultSize: '250g',
       image: 'assets/product-chapada-decaf.png',
+      sizeImages: {
+        '250g': 'assets/product-chapada-decaf.png',
+        '500g': 'assets/product-chapada-decaf-500g.jpg',
+        '1kg': 'assets/product-chapada-decaf-1kg.jpg'
+      },
       isKraftOverlay: false,
       priceUsd: 23.00,
       priceBrl: 114.00,
@@ -234,6 +254,11 @@
       fixedSize: false,
       defaultSize: '250g',
       image: 'assets/product-mantiqueira-bloom.jpg',
+      sizeImages: {
+        '250g': 'assets/product-mantiqueira-bloom.jpg',
+        '500g': 'assets/product-mantiqueira-bloom-500g.jpg',
+        '1kg': 'assets/product-mantiqueira-bloom-1kg.jpg'
+      },
       isKraftOverlay: false,
       priceUsd: 27.00,
       priceBrl: 134.00,
@@ -286,6 +311,7 @@
       category: 'bundle',
       featured: false,
       fixedSize: true,
+      oneTimeOnly: true,
       defaultSize: '450g',
       fixedSizeLabel: {
         en: '3 x 150g (450g Set)',
@@ -378,7 +404,7 @@
     {
       id: 'whole-bean',
       label: {
-        en: 'Whole Bean',
+        en: 'Whole Beans',
         'pt-BR': 'Em Grãos'
       },
       hint: {
@@ -387,36 +413,14 @@
       }
     },
     {
-      id: 'espresso',
+      id: 'ground',
       label: {
-        en: 'Espresso',
-        'pt-BR': 'Espresso (Fina)'
+        en: 'Ground Coffee',
+        'pt-BR': 'Café Moído'
       },
       hint: {
-        en: 'Fine grind for portafilters & Moka',
-        'pt-BR': 'Moagem fina para máquina e Moka'
-      }
-    },
-    {
-      id: 'pour-over',
-      label: {
-        en: 'Pour-Over',
-        'pt-BR': 'Coado (Média)'
-      },
-      hint: {
-        en: 'Medium grind for V60, Melitta & Chemex',
-        'pt-BR': 'Moagem média para V60, coador e Chemex'
-      }
-    },
-    {
-      id: 'french-press',
-      label: {
-        en: 'French Press',
-        'pt-BR': 'Prensa Francesa (Grossa)'
-      },
-      hint: {
-        en: 'Coarse grind for immersion brewing',
-        'pt-BR': 'Moagem grossa para infusão'
+        en: 'Ready to brew right out of the bag',
+        'pt-BR': 'Pronto para coar ou preparar'
       }
     }
   ];

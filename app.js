@@ -26,8 +26,9 @@
     modal: {
       productId: null,
       sizeId: '250g',
-      grindId: 'espresso',
+      grindId: 'whole-bean',
       cadenceId: 'one-time',
+      recurringMonths: 1,
       qty: 1
     },
     toastTimer: null,
@@ -64,18 +65,23 @@
   var productModal = document.getElementById('product-modal');
   var pmImage = document.getElementById('pm-image');
   var pmKraftLogo = document.getElementById('pm-kraft-logo');
-  var pmLotCard = document.getElementById('pm-lot-card');
-  var pmOrigin = document.getElementById('pm-origin');
-  var pmRoast = document.getElementById('pm-roast');
   var pmTitle = document.getElementById('pm-title');
   var pmDescription = document.getElementById('pm-description');
-  var pmTastingTags = document.getElementById('pm-tasting-tags');
   var pmSizes = document.getElementById('pm-sizes');
+  var pmSizeBadge = document.getElementById('pm-size-badge');
+  var pmSizeSliderWrap = document.getElementById('pm-size-slider-wrap');
+  var pmSizeSlider = document.getElementById('pm-size-slider');
+  var pmSizeTicks = document.getElementById('pm-size-ticks');
   var pmFixedSizeNote = document.getElementById('pm-fixed-size-note');
   var pmGrinds = document.getElementById('pm-grinds');
-  var pmSubSwitch = document.getElementById('pm-sub-switch');
-  var pmSubSwitchImg = document.getElementById('pm-sub-switch-img');
-  var pmCadences = document.getElementById('pm-cadences');
+  var pmRecurringGroup = document.getElementById('pm-recurring-group');
+  var pmRecurringInput = document.getElementById('pm-recurring-input');
+  var pmRecurringBox = document.getElementById('pm-recurring-box');
+  var pmRecurringFreq = document.getElementById('pm-recurring-freq');
+  var pmMonthsDec = document.getElementById('pm-months-dec');
+  var pmMonthsVal = document.getElementById('pm-months-val');
+  var pmMonthsInc = document.getElementById('pm-months-inc');
+  var pmMonthsUnit = document.getElementById('pm-months-unit');
   var pmQtyDec = document.getElementById('pm-qty-dec');
   var pmQtyVal = document.getElementById('pm-qty-val');
   var pmQtyInc = document.getElementById('pm-qty-inc');
@@ -215,6 +221,14 @@
     return list[0] || null;
   }
 
+  function getProductImage(product, sizeId) {
+    if (!product) return '';
+    if (product.sizeImages && sizeId && product.sizeImages[sizeId]) {
+      return product.sizeImages[sizeId];
+    }
+    return product.image || '';
+  }
+
   function getSize(id) {
     var list = CATALOG.sizes || [];
     for (var i = 0; i < list.length; i += 1) {
@@ -224,17 +238,32 @@
   }
 
   function getGrind(id) {
+    var normalized = (id === 'espresso' || id === 'pour-over' || id === 'french-press') ? 'ground' : id;
     var list = CATALOG.grinds || [];
     for (var i = 0; i < list.length; i += 1) {
-      if (list[i].id === id) return list[i];
+      if (list[i].id === normalized) return list[i];
     }
-    return list[0] || { id: 'espresso', label: { en: 'Espresso', 'pt-BR': 'Espresso' } };
+    return list[0] || { id: 'whole-bean', label: { en: 'Whole Beans', 'pt-BR': 'Em Grãos' } };
   }
 
   function getCadence(id) {
     var list = CATALOG.cadences || [];
     for (var i = 0; i < list.length; i += 1) {
       if (list[i].id === id) return list[i];
+    }
+    var match = typeof id === 'string' && id.match(/^every-(\d+)-months$/);
+    if (match) {
+      var months = Math.max(1, parseInt(match[1], 10));
+      return {
+        id: id,
+        discountPct: 15,
+        isSubscription: true,
+        intervalDays: months * 30,
+        label: {
+          en: months === 1 ? 'Monthly' : 'Every ' + months + ' months',
+          'pt-BR': months === 1 ? 'Mensal' : 'A cada ' + months + ' meses'
+        }
+      };
     }
     return list[0] || { id: 'one-time', discountPct: 0, isSubscription: false, label: { en: 'One-Time Purchase', 'pt-BR': 'Compra Única' } };
   }
@@ -594,8 +623,9 @@
 
     state.modal.productId = product.id;
     state.modal.sizeId = product.fixedSize ? product.defaultSize : '250g';
-    state.modal.grindId = 'espresso';
+    state.modal.grindId = 'whole-bean';
     state.modal.cadenceId = 'one-time';
+    state.modal.recurringMonths = 1;
     state.modal.qty = 1;
 
     renderProductModal();
@@ -853,100 +883,137 @@
     if (!p) return;
 
     var name = pickLoc(p.name);
-    pmImage.src = p.image;
+    pmImage.src = getProductImage(p, state.modal.sizeId);
     pmImage.alt = name;
     pmKraftLogo.hidden = !p.isKraftOverlay;
 
-    pmOrigin.textContent = pickLoc(p.origin);
-    pmRoast.textContent = t('common.roastLevelLabel', 'Roast Level') + ': ' + pickLoc(p.roastLabel) + ' (' + p.roastLevel + '/5)';
     pmTitle.textContent = name;
     pmDescription.textContent = pickLoc(p.description);
 
-    var notes = (p.tastingNotes && (p.tastingNotes[state.lang] || p.tastingNotes.en)) || [];
-    pmTastingTags.innerHTML = notes.map(function (n) {
-      return '<span class="tasting-tag">' + escapeHtml(n) + '</span>';
-    }).join('');
-
-    var lot = p.lotMetadata || {};
-    pmLotCard.innerHTML =
-      '<h3 class="pm-lot-title">' + escapeHtml(t('common.traceabilityTitle', 'Lot Traceability')) + '</h3>' +
-      '<dl class="pm-lot-grid">' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.farmLabel', 'Partner Farm')) + '</dt><dd>' + escapeHtml(lot.farm || '') + '</dd></div>' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.altitudeLabel', 'Altitude')) + '</dt><dd>' + escapeHtml(p.altitude || '') + '</dd></div>' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.processLabel', 'Process')) + '</dt><dd>' + escapeHtml(pickLoc(p.process)) + '</dd></div>' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.harvestLabel', 'Harvest')) + '</dt><dd>' + escapeHtml(lot.harvestDate || '') + '</dd></div>' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.roastDateLabel', 'Latest Roast')) + '</dt><dd>' + escapeHtml(lot.roastDate || '') + '</dd></div>' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.wagePremiumLabel', 'Farmer Wage Premium')) + '</dt><dd>+' + escapeHtml(lot.wagePremiumPct || 0) + '%</dd></div>' +
-        '<div class="pm-lot-row"><dt>' + escapeHtml(t('common.co2OffsetLabel', 'CO₂ Offset per Bag')) + '</dt><dd>' + escapeHtml(lot.co2OffsetKg || 0) + ' kg</dd></div>' +
-      '</dl>';
-
     // Bag Sizes
+    var sizesList = CATALOG.sizes || [];
     if (p.fixedSize) {
+      if (pmSizeSliderWrap) pmSizeSliderWrap.hidden = true;
+      if (pmSizeBadge) pmSizeBadge.textContent = pickLoc(p.fixedSizeLabel);
+      pmSizes.hidden = false;
       pmSizes.innerHTML =
         '<button type="button" class="pm-pill is-active" data-pm-size="' + escapeHtml(p.defaultSize) + '" disabled>' +
           '<span>' + escapeHtml(pickLoc(p.fixedSizeLabel)) + '</span>' +
         '</button>';
       pmFixedSizeNote.hidden = false;
     } else {
+      var activeSizeIdx = sizesList.findIndex(function (s) { return s.id === state.modal.sizeId; });
+      if (activeSizeIdx < 0) activeSizeIdx = 0;
+      var activeSize = sizesList[activeSizeIdx];
+      var pct = sizesList.length > 1 ? (activeSizeIdx / (sizesList.length - 1)) * 100 : 0;
+
+      pmSizes.hidden = true;
+      pmSizes.innerHTML = '';
       pmFixedSizeNote.hidden = true;
-      pmSizes.innerHTML = (CATALOG.sizes || []).map(function (s) {
-        var active = s.id === state.modal.sizeId;
-        return (
-          '<button type="button" class="pm-pill' + (active ? ' is-active' : '') + '" data-pm-size="' + escapeHtml(s.id) + '" aria-pressed="' + String(active) + '">' +
-            '<span>' + escapeHtml(pickLoc(s.label)) + '</span>' +
-            '<small>' + escapeHtml(pickLoc(s.sublabel)) + '</small>' +
-          '</button>'
-        );
-      }).join('');
+      if (pmSizeSliderWrap) pmSizeSliderWrap.hidden = false;
+      if (pmSizeBadge && activeSize) pmSizeBadge.textContent = pickLoc(activeSize.label);
+      if (pmSizeSlider) {
+        pmSizeSlider.max = String(Math.max(0, sizesList.length - 1));
+        pmSizeSlider.value = String(activeSizeIdx);
+        pmSizeSlider.style.setProperty('--slider-pct', pct + '%');
+        if (activeSize) pmSizeSlider.setAttribute('aria-valuetext', pickLoc(activeSize.label));
+      }
+      if (pmSizeTicks) {
+        pmSizeTicks.innerHTML = sizesList.map(function (s, idx) {
+          var active = idx === activeSizeIdx;
+          return (
+            '<button type="button" class="pm-size-tick' + (active ? ' is-active' : '') + '" data-pm-size="' + escapeHtml(s.id) + '" aria-pressed="' + String(active) + '">' +
+              escapeHtml(pickLoc(s.label)) +
+            '</button>'
+          );
+        }).join('');
+      }
     }
 
     // Grinds
+    var grindIcons = {
+      'whole-bean':
+        '<svg class="pm-grind-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<ellipse cx="8.2" cy="9.2" rx="4.1" ry="6.2" transform="rotate(-28 8.2 9.2)"/>' +
+          '<path d="M5.6 5.2c1.6 1.8.4 3.4 2.6 4.2s1 2.4 2.6 3.8"/>' +
+          '<ellipse cx="15.8" cy="14.8" rx="4.1" ry="6.2" transform="rotate(24 15.8 14.8)"/>' +
+          '<path d="M17.8 10.4c-1.2 2 .2 3.3-1.8 4.5s-.6 2.5-2 4.1"/>' +
+        '</svg>',
+      'ground':
+        '<svg class="pm-grind-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M3 19.5c2.2-5.6 5.2-8.2 9-8.2s6.8 2.6 9 8.2H3z"/>' +
+          '<circle cx="12" cy="14.5" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="9" cy="16.8" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="15" cy="16.8" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="12" cy="17.2" r="0.95" fill="currentColor" stroke="none"/>' +
+          '<circle cx="12" cy="4.2" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="9.2" cy="6.6" r="1" fill="currentColor" stroke="none"/>' +
+          '<circle cx="14.8" cy="6.8" r="1" fill="currentColor" stroke="none"/>' +
+          '<circle cx="12" cy="8.4" r="0.95" fill="currentColor" stroke="none"/>' +
+        '</svg>'
+    };
     pmGrinds.innerHTML = (CATALOG.grinds || []).map(function (g) {
       var active = g.id === state.modal.grindId;
+      var iconSvg = grindIcons[g.id] || '';
+      var stateClass = active ? 'btn--primary is-active' : 'btn--outline-primary';
       return (
-        '<button type="button" class="pm-pill' + (active ? ' is-active' : '') + '" data-pm-grind="' + escapeHtml(g.id) + '" aria-pressed="' + String(active) + '" title="' + escapeHtml(pickLoc(g.hint)) + '">' +
+        '<button type="button" class="btn btn--md ' + stateClass + ' pm-grind-btn" data-pm-grind="' + escapeHtml(g.id) + '" aria-pressed="' + String(active) + '" title="' + escapeHtml(pickLoc(g.hint)) + '">' +
+          iconSvg +
           '<span>' + escapeHtml(pickLoc(g.label)) + '</span>' +
         '</button>'
       );
     }).join('');
 
-    // Subscription Switch & Cadences
-    var isSub = Boolean(getCadence(state.modal.cadenceId).isSubscription);
-    if (pmSubSwitch) {
-      pmSubSwitch.setAttribute('aria-checked', String(isSub));
-      pmSubSwitch.classList.toggle('is-on', isSub);
+    // Recurring delivery (secondary check; one-time is standard, hidden for oneTimeOnly deals)
+    if (p.oneTimeOnly) {
+      state.modal.cadenceId = 'one-time';
     }
-    if (pmSubSwitchImg) {
-      pmSubSwitchImg.src = isSub ? 'assets/switch-on.svg' : 'assets/switch-off.svg';
+    if (pmRecurringGroup) {
+      pmRecurringGroup.hidden = Boolean(p.oneTimeOnly);
     }
-
-    pmCadences.innerHTML = (CATALOG.cadences || []).map(function (c) {
-      var active = c.id === state.modal.cadenceId;
-      var unitPricing = getItemPricing(p, state.modal.sizeId, c.id, 1);
-      var unitPriceStr = formatPrice(unitPricing.unitUsd, unitPricing.unitBrl, state.lang);
-      return (
-        '<button type="button" class="pm-cadence-card' + (active ? ' is-active' : '') + (c.isSubscription ? ' is-subscription' : '') + '" data-pm-cadence="' + escapeHtml(c.id) + '" aria-pressed="' + String(active) + '">' +
-          '<span class="ocb-checkbox ocb-checkbox--primary ocb-checkbox--sm' + (active ? ' is-checked' : '') + '" aria-hidden="true">' +
-            (active ? '<img src="assets/checkbox-primary-on.svg" width="24" height="24" alt="">' : '') +
-          '</span>' +
-          '<span class="pm-cadence-main">' +
-            '<strong class="pm-cadence-name">' + escapeHtml(pickLoc(c.label)) + '</strong>' +
-            (c.badge ? '<span class="pm-cadence-badge">' + escapeHtml(pickLoc(c.badge)) + '</span>' : '') +
-          '</span>' +
-          '<span class="pm-cadence-price">' + escapeHtml(unitPriceStr) + '</span>' +
-        '</button>'
-      );
-    }).join('');
+    var isRecurring = !p.oneTimeOnly && Boolean(getCadence(state.modal.cadenceId).isSubscription);
+    var months = Math.max(1, Math.min(12, state.modal.recurringMonths || 1));
+    if (pmRecurringInput) {
+      pmRecurringInput.checked = isRecurring;
+    }
+    if (pmRecurringBox) {
+      pmRecurringBox.classList.toggle('is-checked', isRecurring);
+      var checkImg = pmRecurringBox.querySelector('img');
+      if (checkImg) checkImg.hidden = !isRecurring;
+    }
+    if (pmRecurringFreq) {
+      pmRecurringFreq.hidden = !isRecurring;
+    }
+    if (pmMonthsVal) {
+      pmMonthsVal.textContent = String(months);
+    }
+    if (pmMonthsUnit) {
+      pmMonthsUnit.textContent = months === 1
+        ? t('modal.monthSingular', 'month')
+        : t('modal.monthPlural', 'months');
+    }
 
     pmQtyVal.textContent = String(state.modal.qty);
     var totalPricing = getItemPricing(p, state.modal.sizeId, state.modal.cadenceId, state.modal.qty);
     pmPrice.textContent = formatPrice(totalPricing.lineUsd, totalPricing.lineBrl, state.lang);
   }
 
-  if (pmSubSwitch) {
-    pmSubSwitch.addEventListener('click', function () {
-      var isSub = Boolean(getCadence(state.modal.cadenceId).isSubscription);
-      state.modal.cadenceId = isSub ? 'one-time' : 'monthly';
+  if (pmSizeSlider) {
+    pmSizeSlider.addEventListener('input', function () {
+      var sizesList = CATALOG.sizes || [];
+      var idx = parseInt(pmSizeSlider.value, 10);
+      if (!isNaN(idx) && sizesList[idx]) {
+        state.modal.sizeId = sizesList[idx].id;
+        renderProductModal();
+      }
+    });
+  }
+
+  if (pmSizeTicks) {
+    pmSizeTicks.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-pm-size]');
+      if (!btn) return;
+      state.modal.sizeId = btn.dataset.pmSize;
       renderProductModal();
     });
   }
@@ -965,12 +1032,42 @@
     renderProductModal();
   });
 
-  pmCadences.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-pm-cadence]');
-    if (!btn) return;
-    state.modal.cadenceId = btn.dataset.pmCadence;
+  function syncRecurringCadence(isRecurring) {
+    if (!isRecurring) {
+      state.modal.cadenceId = 'one-time';
+    } else {
+      var m = Math.max(1, Math.min(12, state.modal.recurringMonths || 1));
+      state.modal.recurringMonths = m;
+      state.modal.cadenceId = m === 1 ? 'monthly' : 'every-' + m + '-months';
+    }
     renderProductModal();
-  });
+  }
+
+  if (pmRecurringInput) {
+    pmRecurringInput.addEventListener('change', function () {
+      syncRecurringCadence(pmRecurringInput.checked);
+    });
+  }
+
+  if (pmMonthsDec) {
+    pmMonthsDec.addEventListener('click', function () {
+      var m = state.modal.recurringMonths || 1;
+      if (m > 1) {
+        state.modal.recurringMonths = m - 1;
+        syncRecurringCadence(true);
+      }
+    });
+  }
+
+  if (pmMonthsInc) {
+    pmMonthsInc.addEventListener('click', function () {
+      var m = state.modal.recurringMonths || 1;
+      if (m < 12) {
+        state.modal.recurringMonths = m + 1;
+        syncRecurringCadence(true);
+      }
+    });
+  }
 
   pmQtyDec.addEventListener('click', function () {
     if (state.modal.qty > 1) {
@@ -1075,7 +1172,7 @@
         return (
           '<div class="cd-item" data-item-index="' + idx + '">' +
             '<div class="cd-item-thumb' + (p.isKraftOverlay ? ' is-kraft' : '') + '">' +
-              '<img class="cd-item-img" src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(pickLoc(p.name)) + '">' +
+              '<img class="cd-item-img" src="' + escapeHtml(getProductImage(p, item.sizeId)) + '" alt="' + escapeHtml(pickLoc(p.name)) + '">' +
               (p.isKraftOverlay ? '<img class="cd-item-kraft-logo" src="assets/logo-green.svg" width="48" height="16" alt="">' : '') +
             '</div>' +
             '<div class="cd-item-info">' +
@@ -1155,7 +1252,7 @@
         return (
           '<div class="checkout-item-row" data-item-index="' + idx + '">' +
             '<div class="checkout-item-thumb' + (p.isKraftOverlay ? ' is-kraft' : '') + '">' +
-              '<img class="checkout-item-img" src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(pickLoc(p.name)) + '">' +
+              '<img class="checkout-item-img" src="' + escapeHtml(getProductImage(p, item.sizeId)) + '" alt="' + escapeHtml(pickLoc(p.name)) + '">' +
               (p.isKraftOverlay ? '<img class="checkout-item-kraft-logo" src="assets/logo-green.svg" width="80" height="27" alt="">' : '') +
             '</div>' +
             '<div class="checkout-item-info">' +

@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Lato:wght@400;500;700;900&family=Merriweather:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="m2-styles.css">
-  <script src="data/products.js" defer></script>
-  <script src="data/i18n.js" defer></script>
-  <script src="data/m2-data.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="m2-features.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=0.3.1">
+  <link rel="stylesheet" href="m2-styles.css?v=0.3.1">
+  <script src="data/products.js?v=0.3.1" defer></script>
+  <script src="data/i18n.js?v=0.3.1" defer></script>
+  <script src="data/m2-data.js?v=0.3.1" defer></script>
+  <script src="app.js?v=0.3.1" defer></script>
+  <script src="m2-features.js?v=0.3.1" defer></script>
   <!-- TODO(v1.0): Remove QA viewport switcher before v1.0 production release -->
-  <script src="qa-viewport.js" defer></script>
+  <script src="qa-viewport.js?v=0.3.1" defer></script>
 </head>
 <body data-view="home">
   <header class="site-header" id="site-header">
@@ -600,7 +600,7 @@
 
       <div class="footer-bottom">
         <p class="footer-copy" data-i18n="footer.copyright">© 2026 Olívia Coffee Beans. All rights reserved.</p>
-        <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.3</span> · <span data-i18n="footer.demoNote">Interactive storefront experience — no real charges are processed.</span></p>
+        <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.3.1</span> · <span data-i18n="footer.demoNote">Interactive storefront experience — no real charges are processed.</span></p>
       </div>
     </footer>
   </main>
@@ -619,21 +619,22 @@
             <img class="pm-image" id="pm-image" src="assets/product-starter-pack.jpg" alt="">
             <img class="pm-kraft-logo" id="pm-kraft-logo" src="assets/logo-green.svg" width="129" height="43" alt="" hidden>
           </div>
-          <div class="pm-lot-card" id="pm-lot-card"></div>
         </div>
 
         <div class="pm-details">
-          <div class="pm-meta-row">
-            <span class="pm-origin" id="pm-origin"></span>
-            <span class="pm-roast" id="pm-roast"></span>
-          </div>
           <h2 class="pm-title" id="pm-title">Eco-First Espresso Starter Pack</h2>
           <p class="pm-description" id="pm-description"></p>
-          <div class="pm-tasting-tags" id="pm-tasting-tags"></div>
 
           <div class="pm-option-group" id="pm-size-group">
-            <span class="pm-option-label" data-i18n="modal.sizeLabel">Bag Size</span>
-            <div class="pm-pills" id="pm-sizes"></div>
+            <div class="pm-option-head">
+              <span class="pm-option-label" data-i18n="modal.sizeLabel">Bag Size</span>
+              <span class="pm-size-badge" id="pm-size-badge">250g</span>
+            </div>
+            <div class="pm-size-slider-wrap" id="pm-size-slider-wrap">
+              <input type="range" class="pm-size-slider" id="pm-size-slider" min="0" max="2" step="1" value="0" data-i18n-aria="modal.sizeLabel" aria-label="Bag Size">
+              <div class="pm-size-ticks" id="pm-size-ticks"></div>
+            </div>
+            <div class="pm-pills" id="pm-sizes" hidden></div>
             <p class="pm-fixed-size-note" id="pm-fixed-size-note" data-i18n="modal.fixedSizeNote" hidden>
               Curated 3 x 150g tasting box (450g total) — size cannot be changed.
             </p>
@@ -644,21 +645,23 @@
             <div class="pm-pills" id="pm-grinds"></div>
           </div>
 
-          <div class="pm-option-group">
-            <span class="pm-option-label" data-i18n="modal.cadenceLabel">Delivery Frequency</span>
-            <div class="ocb-switch-row" id="pm-sub-switch-wrap">
-              <button type="button" role="switch" id="pm-sub-switch" class="ocb-switch" aria-checked="false" aria-labelledby="pm-sub-switch-label">
-                <img class="ocb-switch-img" id="pm-sub-switch-img" src="assets/switch-off.svg" width="36" height="17" alt="">
-              </button>
-              <div class="ocb-switch-copy">
-                <span class="ocb-switch-label" id="pm-sub-switch-label" data-i18n="modal.subscribeSwitchLabel">Subscribe &amp; Save 15% + Free Shipping</span>
-                <span class="ocb-switch-hint" data-i18n="modal.subscribeSwitchHint">Toggle on for recurring deliveries — pause or cancel anytime.</span>
+          <div class="pm-recurring-group" id="pm-recurring-group">
+            <label class="pm-recurring-check" for="pm-recurring-input">
+              <input type="checkbox" class="pm-recurring-native" id="pm-recurring-input">
+              <span class="ocb-checkbox ocb-checkbox--primary ocb-checkbox--sm" id="pm-recurring-box" aria-hidden="true">
+                <img src="assets/checkbox-primary-on.svg" width="20" height="20" alt="" hidden>
+              </span>
+              <span class="pm-recurring-label" data-i18n="modal.recurringCheckboxLabel">Recurring delivery (Save 15% + Free Shipping)</span>
+            </label>
+            <div class="pm-recurring-freq" id="pm-recurring-freq" hidden>
+              <span class="pm-recurring-every" data-i18n="modal.everyLabel">Deliver every</span>
+              <div class="pm-freq-stepper">
+                <button type="button" class="qty-btn pm-freq-btn" id="pm-months-dec" aria-label="Decrease months">−</button>
+                <span class="pm-freq-val" id="pm-months-val" aria-live="polite">1</span>
+                <button type="button" class="qty-btn pm-freq-btn" id="pm-months-inc" aria-label="Increase months">+</button>
               </div>
+              <span class="pm-recurring-unit" id="pm-months-unit">month</span>
             </div>
-            <div class="pm-cadences" id="pm-cadences"></div>
-            <p class="pm-sub-perks" data-i18n="modal.subscriptionPerks">
-              Subscribers save 15% on every order and always get free carbon-neutral shipping.
-            </p>
           </div>
 
           <div class="pm-footer-bar">

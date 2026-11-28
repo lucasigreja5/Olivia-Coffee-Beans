@@ -1,7 +1,7 @@
-# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.3`)
+# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.3.1`)
 
 - **Project:** Olívia's Coffee Beans E-Commerce Storefront
-- **Current Version:** `v0.3`
+- **Current Version:** `v0.3.1`
 - **Branch / Origin:** `main` (`https://github.com/lucasigreja5/Olivia-Coffee-Beans.git`)
 - **Primary Figma Design:** [Olívia's Coffee Beans Ecom v1](https://www.figma.com/design/V78KcA8hZVRIvB6y1Hh7T4/Ol%C3%ADvia-s-Coffee-Beans-Ecom-v1) (`ProductCard`: `141:1687`, `LanguageToggle`: `485:1473`)
 - **Architecture:** Zero-build static storefront (`HTML5` + `CSS3` + vanilla ES6 `JavaScript`) configured for GitHub Pages deployment.
@@ -21,7 +21,8 @@
 | `data/i18n.js` | `window.OCB_I18N` and `window.OCB_FORMAT_PRICE` (`en` USD `$` and `pt-BR` BRL `R$`) |
 | `data/m2-data.js` | `window.OCB_M2` deterministic quiz recommendations and 5-lot impact telemetry |
 | `qa-viewport.js` | Pre-`v1.0` floating `QA Full / Tablet (768px) / Mobile (402px)` preview toolbar (`TODO(v1.0)` removal) |
-| `assets/` | `47` images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, branded kraft coffee pouch photos, roastery quiz banner, aerial solar farm hero, and 3 customer portrait `.jpg` files) |
+| `assets/` | `57` images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, branded kraft coffee pouch photos including `500g`/`1kg` variants, roastery quiz banner, aerial solar farm hero, and 3 customer portrait `.jpg` files) |
+| `versions/` | Lean historical archives (`v0.1` through `v0.3.1` + `shared-legacy-assets/` & `README.md`) for reconstructing prior builds without duplicating `assets/` |
 | `.github/workflows/` | GitHub Pages CI/CD workflows (`static.yml`, `jekyll-gh-pages.yml`) |
 | `HANDOFF.md` | This cross-machine handoff guide |
 | `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v0.3`) |
