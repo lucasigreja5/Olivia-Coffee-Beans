@@ -5,60 +5,44 @@
     {
       id: 'brewMethod',
       question: {
-        en: 'How do you usually brew your coffee at home?',
-        'pt-BR': 'Como você costuma preparar seu café em casa?'
+        en: 'How do you make coffee at home?',
+        'pt-BR': 'Como você faz café em casa?'
       },
       subtitle: {
-        en: 'We match roast development and grind precision directly to your brewer.',
-        'pt-BR': 'Ajustamos o perfil de torra e a moagem exatamente para o seu método.'
+        en: 'Pick whatever feels closest — no fancy gear needed.',
+        'pt-BR': 'Escolha o mais parecido com o seu dia a dia — sem complicação.'
       },
       options: [
         {
           id: 'espresso',
           icon: 'espresso',
           label: {
-            en: 'Espresso Machine or Moka Pot',
-            'pt-BR': 'Máquina de Espresso ou Cafeteira Italiana'
-          },
-          hint: {
-            en: 'Rich crema, concentrated shot, or creamy milk drinks',
-            'pt-BR': 'Crema densa, extração intensa ou bebidas com leite'
+            en: 'Espresso or Stovetop Maker',
+            'pt-BR': 'Máquina de Café ou Cafeteira Italiana'
           }
         },
         {
           id: 'pour-over',
           icon: 'pour-over',
           label: {
-            en: 'Pour-Over (V60, Melitta, or Drip)',
-            'pt-BR': 'Café Coado (V60, Melitta ou Cafeteira)'
-          },
-          hint: {
-            en: 'Clean, aromatic cup ready in under 3 minutes',
-            'pt-BR': 'Xícara limpa e aromática pronta em menos de 3 minutos'
+            en: 'Regular Drip or Paper Filter',
+            'pt-BR': 'Café Coado no Filtro Comum'
           }
         },
         {
           id: 'french-press',
           icon: 'french-press',
           label: {
-            en: 'French Press or Immersion',
-            'pt-BR': 'Prensa Francesa ou Infusão'
-          },
-          hint: {
-            en: 'Full-bodied texture with effortless steep-and-press flow',
-            'pt-BR': 'Corpo marcante com preparo prático de infusão'
+            en: 'French Press',
+            'pt-BR': 'Prensa Francesa'
           }
         },
         {
           id: 'multi-brew',
           icon: 'compass',
           label: {
-            en: 'Multiple Brewers or Gifting',
-            'pt-BR': 'Vários Métodos ou Presente'
-          },
-          hint: {
-            en: 'Versatile tasting experience across Brazilian terroirs',
-            'pt-BR': 'Experiência versátil explorando diferentes terroirs brasileiros'
+            en: 'I’m Not Sure / It’s a Gift',
+            'pt-BR': 'Não Tenho Certeza / É Presente'
           }
         }
       ]
@@ -66,60 +50,44 @@
     {
       id: 'flavorProfile',
       question: {
-        en: 'Which flavor notes sound best in your cup?',
-        'pt-BR': 'Quais notas sensoriais combinam mais com o seu paladar?'
+        en: 'What kind of flavors do you enjoy?',
+        'pt-BR': 'Que tipo de sabor você prefere?'
       },
       subtitle: {
-        en: 'Every Olívia roast is 100% Brazilian Arabica with zero artificial additives.',
-        'pt-BR': 'Todas as torras da Olívia são 100% Arábica brasileiro, sem aditivos.'
+        en: 'Think about chocolate, fruit, or whether you want caffeine.',
+        'pt-BR': 'Pense em chocolate, frutas ou se prefere com ou sem cafeína.'
       },
       options: [
         {
           id: 'chocolate-nutty',
           icon: 'cocoa',
           label: {
-            en: 'Dark Chocolate, Caramel & Toasted Nuts',
-            'pt-BR': 'Chocolate Amargo, Caramelo e Castanhas'
-          },
-          hint: {
-            en: 'Classic comforting sweetness with velvety low acidity',
-            'pt-BR': 'Doçura clássica e reconfortante com acidez baixa e aveludada'
+            en: 'Rich, Smooth & Chocolatey',
+            'pt-BR': 'Suave, Doce e Achocolatado'
           }
         },
         {
           id: 'bright-citrus',
           icon: 'citrus',
           label: {
-            en: 'Tangerine Zest & Wildflower Honey',
-            'pt-BR': 'Tangerina Fresca e Mel Silvestre'
-          },
-          hint: {
-            en: 'Vibrant single-origin clarity from high-altitude Minas',
-            'pt-BR': 'Clareza vibrante de origem única das montanhas de Minas'
+            en: 'Light, Sweet & Slightly Fruity',
+            'pt-BR': 'Leve, Adocicado e Frutado'
           }
         },
         {
           id: 'smooth-decaf',
           icon: 'moon',
           label: {
-            en: 'Sweet Stone Fruit — Caffeine-Free',
-            'pt-BR': 'Frutas Amarelas e Melado — Sem Cafeína'
-          },
-          hint: {
-            en: 'Sugarcane natural decaf ideal for afternoons & evenings',
-            'pt-BR': 'Descafeinado natural de cana-de-açúcar para qualquer horário'
+            en: 'Gentle & Caffeine-Free',
+            'pt-BR': 'Suave e Sem Cafeína'
           }
         },
         {
           id: 'curious-taster',
           icon: 'sparkles',
           label: {
-            en: 'A Curated Trio to Taste Side by Side',
-            'pt-BR': 'Um Trio Selecionado para Degustar Lado a Lado'
-          },
-          hint: {
-            en: 'Compare three regional Brazilian harvests in one box',
-            'pt-BR': 'Compare três safras regionais brasileiras em uma só caixa'
+            en: 'A Mix to Try a Little of Everything',
+            'pt-BR': 'Um Pouco de Tudo para Experimentar'
           }
         }
       ]
@@ -127,60 +95,44 @@
     {
       id: 'morningCadence',
       question: {
-        en: 'How much coffee does your home go through?',
-        'pt-BR': 'Qual é o ritmo de consumo de café na sua casa?'
+        en: 'How often do you drink coffee?',
+        'pt-BR': 'Com que frequência você toma café?'
       },
       subtitle: {
-        en: 'Subscriptions include 15% savings and free carbon-neutral shipping on every bag.',
-        'pt-BR': 'Assinaturas garantem 15% de desconto e frete grátis carbono neutro sempre.'
+        en: 'This helps us suggest the right bag size for you.',
+        'pt-BR': 'Isso ajuda a escolher o tamanho ideal do pacote para você.'
       },
       options: [
+        {
+          id: 'try-once',
+          icon: 'bag',
+          label: {
+            en: 'Just Once in a While',
+            'pt-BR': 'Só de Vez em Quando'
+          }
+        },
         {
           id: 'daily-solo',
           icon: 'cup',
           label: {
-            en: '1–2 Cups a Day (Monthly Ritual)',
-            'pt-BR': '1 a 2 Xícaras por Dia (Ritual Mensal)'
-          },
-          hint: {
-            en: '250g fresh bag delivered monthly with 15% off',
-            'pt-BR': 'Pacote fresco de 250g todo mês com 15% OFF'
+            en: 'About 1 Cup a Day',
+            'pt-BR': 'Cerca de 1 Xícara por Dia'
           }
         },
         {
           id: 'household',
           icon: 'users',
           label: {
-            en: '3+ Cups Daily (Shared Household)',
-            'pt-BR': '3+ Xícaras por Dia (Casa Movimentada)'
-          },
-          hint: {
-            en: '500g bag every 2 weeks so mornings never run dry',
-            'pt-BR': 'Pacote de 500g a cada 2 semanas para nunca faltar café'
+            en: 'A Few Cups a Day (Or Sharing)',
+            'pt-BR': 'Várias Xícaras por Dia (ou em Família)'
           }
         },
         {
           id: 'heavy-brewer',
           icon: 'leaf',
           label: {
-            en: 'Zero-Waste Bulk Pantry (1kg)',
-            'pt-BR': 'Despensa Zero Desperdício (1kg)'
-          },
-          hint: {
-            en: '1kg compostable pouch monthly — 15% size + 15% sub savings',
-            'pt-BR': 'Pacote compostável de 1kg mensal — máxima economia e menos embalagens'
-          }
-        },
-        {
-          id: 'try-once',
-          icon: 'bag',
-          label: {
-            en: 'Just Trying It Out First',
-            'pt-BR': 'Quero Experimentar Primeiro'
-          },
-          hint: {
-            en: 'One-time 250g bag with zero commitment',
-            'pt-BR': 'Compra única de 250g sem compromisso de assinatura'
+            en: 'Every Day — Give Me the Big Bag',
+            'pt-BR': 'Todo Dia — Quero o Pacote Grande'
           }
         }
       ]
@@ -254,7 +206,7 @@
       productId: productId,
       grind: grind,
       size: productId === 'discovery-flight' ? '450g' : pacing.size,
-      cadence: productId === 'discovery-flight' ? 'one-time' : pacing.cadence,
+      cadence: 'one-time',
       reason: reason
     };
   }

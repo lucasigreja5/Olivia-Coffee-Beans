@@ -187,10 +187,6 @@
             '<span class="quiz-option-icon">' + getQuizIconSvg(opt.icon) + '</span>' +
             '<span class="quiz-option-text">' +
               '<strong class="quiz-option-label">' + escapeHtml(pickLoc(opt.label)) + '</strong>' +
-              '<span class="quiz-option-hint">' + escapeHtml(pickLoc(opt.hint)) + '</span>' +
-            '</span>' +
-            '<span class="ocb-checkbox ocb-checkbox--primary ocb-checkbox--sm' + (active ? ' is-checked' : '') + '" aria-hidden="true">' +
-              (active ? '<img src="assets/checkbox-primary-on.svg" width="24" height="24" alt="">' : '') +
             '</span>' +
           '</button>'
         );
@@ -212,10 +208,10 @@
           '<div class="quiz-options-grid">' + optionsHtml + '</div>' +
         '</div>' +
         '<div class="quiz-nav-row">' +
-          '<button type="button" class="btn btn--secondary btn--xs quiz-back-btn" id="quiz-back-btn"' + (quizState.stepIndex === 0 ? ' disabled' : '') + '>' +
+          '<button type="button" class="btn btn--sm btn--outline-primary quiz-back-btn" id="quiz-back-btn"' + (quizState.stepIndex === 0 ? ' disabled' : '') + '>' +
             escapeHtml(t('quiz.backBtn', 'Back')) +
           '</button>' +
-          '<button type="button" class="btn btn--primary btn--xs quiz-next-btn" id="quiz-next-btn"' + (!selectedVal ? ' disabled' : '') + '>' +
+          '<button type="button" class="btn btn--sm btn--primary quiz-next-btn" id="quiz-next-btn"' + (!selectedVal ? ' disabled' : '') + '>' +
             escapeHtml(isLastStep ? t('quiz.seeMatchBtn', 'SEE MY MATCH') : t('quiz.nextBtn', 'Next Step')) +
           '</button>' +
         '</div>';
@@ -225,68 +221,79 @@
     // Match Result View
     var rec = typeof quizData.recommend === 'function'
       ? quizData.recommend(quizState.answers)
-      : { productId: 'starter-pack', grind: 'espresso', size: '250g', cadence: 'monthly', reason: { en: '', 'pt-BR': '' } };
+      : { productId: 'starter-pack', grind: 'whole-bean', size: '250g', cadence: 'one-time', reason: { en: '', 'pt-BR': '' } };
 
     var product = getProductById(rec.productId);
     if (!product) return;
 
-    var pricing = computeMatchedPricing(product, rec.size, rec.cadence);
+    var pricing = computeMatchedPricing(product, rec.size, 'one-time');
     var priceStr = formatPrice(pricing.unitUsd, pricing.unitBrl, lang);
     var sizeLabel = getMatchedSizeLabel(product, rec.size);
     var grindObj = findById(CATALOG.grinds, rec.grind);
-    var cadenceObj = findById(CATALOG.cadences, rec.cadence);
-    var notes = (product.tastingNotes && (product.tastingNotes[lang] || product.tastingNotes.en)) || [];
-    var badge = pickLoc(product.badge);
+    var matchedImg = (product.sizeImages && rec.size && product.sizeImages[rec.size])
+      ? product.sizeImages[rec.size]
+      : product.image;
 
-    var tagsHtml = notes.map(function (n) {
-      return '<span class="tasting-tag">' + escapeHtml(n) + '</span>';
-    }).join('');
+    var bagIconSvg =
+      '<svg class="quiz-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M7 4h10l1 4H6l1-4z"/>' +
+        '<path d="M6 8h12l1 10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 8z"/>' +
+        '<path d="M9.5 13.5h5"/>' +
+      '</svg>';
+
+    var grindSpecIconSvg = rec.grind === 'ground'
+      ? '<svg class="quiz-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M3 19.5c2.2-5.6 5.2-8.2 9-8.2s6.8 2.6 9 8.2H3z"/>' +
+          '<circle cx="12" cy="14.5" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="9" cy="16.8" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="15" cy="16.8" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="12" cy="17.2" r="0.95" fill="currentColor" stroke="none"/>' +
+          '<circle cx="12" cy="4.2" r="1.05" fill="currentColor" stroke="none"/>' +
+          '<circle cx="9.2" cy="6.6" r="1" fill="currentColor" stroke="none"/>' +
+          '<circle cx="14.8" cy="6.8" r="1" fill="currentColor" stroke="none"/>' +
+          '<circle cx="12" cy="8.4" r="0.95" fill="currentColor" stroke="none"/>' +
+        '</svg>'
+      : '<svg class="quiz-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<ellipse cx="8.2" cy="9.2" rx="4.1" ry="6.2" transform="rotate(-28 8.2 9.2)"/>' +
+          '<path d="M5.6 5.2c1.6 1.8.4 3.4 2.6 4.2s1 2.4 2.6 3.8"/>' +
+          '<ellipse cx="15.8" cy="14.8" rx="4.1" ry="6.2" transform="rotate(24 15.8 14.8)"/>' +
+          '<path d="M17.8 10.4c-1.2 2 .2 3.3-1.8 4.5s-.6 2.5-2 4.1"/>' +
+        '</svg>';
 
     quizModalBody.innerHTML =
-      '<div class="quiz-progress">' +
-        '<div class="quiz-progress-meta">' +
-          '<span class="quiz-step-count">' + escapeHtml(t('quiz.matchEyebrow', 'YOUR CURATED OLÍVIA MATCH')) + '</span>' +
-          '<span class="quiz-step-pct">100%</span>' +
+      '<div class="quiz-result-layout">' +
+        '<div class="quiz-result-media' + (product.isKraftOverlay ? ' is-kraft' : '') + '">' +
+          '<img class="quiz-result-img" src="' + escapeHtml(matchedImg) + '" alt="' + escapeHtml(pickLoc(product.name)) + '">' +
+          (product.isKraftOverlay ? '<img class="quiz-result-kraft-logo" src="assets/logo-green.svg" width="96" height="32" alt="">' : '') +
         '</div>' +
-        '<div class="quiz-progress-track" role="progressbar" aria-label="' + escapeHtml(t('quiz.progressAria', 'Quiz progress')) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">' +
-          '<div class="quiz-progress-fill" style="width:100%"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="quiz-result">' +
-        '<div class="quiz-result-card">' +
-          '<div class="quiz-result-media' + (product.isKraftOverlay ? ' is-kraft' : '') + '">' +
-            '<img class="quiz-result-img" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(pickLoc(product.name)) + '">' +
-            (product.isKraftOverlay ? '<img class="quiz-result-kraft-logo" src="assets/logo-green.svg" width="96" height="32" alt="">' : '') +
-            (badge ? '<span class="quiz-result-badge">' + escapeHtml(badge) + '</span>' : '') +
-          '</div>' +
-          '<div class="quiz-result-details">' +
-            '<p class="quiz-result-eyebrow">' + escapeHtml(t('quiz.matchHeading', 'We found your ideal morning cup')) + '</p>' +
-            '<div class="quiz-result-title-row">' +
-              '<h3 class="quiz-result-title">' + escapeHtml(pickLoc(product.name)) + '</h3>' +
+        '<div class="quiz-result-details">' +
+          '<p class="quiz-result-eyebrow">' + escapeHtml(t('quiz.matchEyebrow', 'YOUR CURATED OLÍVIA MATCH')) + '</p>' +
+          '<h3 class="quiz-result-title">' + escapeHtml(pickLoc(product.name)) + '</h3>' +
+          '<p class="quiz-result-reason-copy">' + escapeHtml(pickLoc(rec.reason)) + '</p>' +
+          '<dl class="quiz-result-specs">' +
+            '<div class="quiz-spec-item">' +
+              '<span class="quiz-spec-icon-wrap">' + bagIconSvg + '</span>' +
+              '<div class="quiz-spec-copy"><dt>' + escapeHtml(t('quiz.recommendedSizeLabel', 'Bag Size')) + '</dt><dd>' + escapeHtml(sizeLabel) + '</dd></div>' +
+            '</div>' +
+            '<div class="quiz-spec-item">' +
+              '<span class="quiz-spec-icon-wrap">' + grindSpecIconSvg + '</span>' +
+              '<div class="quiz-spec-copy"><dt>' + escapeHtml(t('quiz.recommendedGrindLabel', 'Grind')) + '</dt><dd>' + escapeHtml(pickLoc(grindObj && grindObj.label)) + '</dd></div>' +
+            '</div>' +
+          '</dl>' +
+          '<div class="quiz-result-footer">' +
+            '<div class="quiz-result-price-wrap">' +
+              '<span class="quiz-result-price-label">' + escapeHtml(t('modal.lineTotalLabel', 'Item Total')) + '</span>' +
               '<strong class="quiz-result-price">' + escapeHtml(priceStr) + '</strong>' +
             '</div>' +
-            '<div class="quiz-result-tags">' + tagsHtml + '</div>' +
-            '<dl class="quiz-result-specs">' +
-              '<div class="quiz-spec-item"><dt>' + escapeHtml(t('quiz.recommendedSizeLabel', 'Bag Size')) + '</dt><dd>' + escapeHtml(sizeLabel) + '</dd></div>' +
-              '<div class="quiz-spec-item"><dt>' + escapeHtml(t('quiz.recommendedGrindLabel', 'Grind')) + '</dt><dd>' + escapeHtml(pickLoc(grindObj && grindObj.label)) + '</dd></div>' +
-              '<div class="quiz-spec-item"><dt>' + escapeHtml(t('quiz.recommendedCadenceLabel', 'Delivery')) + '</dt><dd>' + escapeHtml(pickLoc(cadenceObj && cadenceObj.label)) + '</dd></div>' +
-            '</dl>' +
-            '<div class="quiz-result-reason">' +
-              '<strong class="quiz-reason-label">' + escapeHtml(t('quiz.whyMatchLabel', 'Why this fits you')) + ':</strong> ' +
-              '<span>' + escapeHtml(pickLoc(rec.reason)) + '</span>' +
-            '</div>' +
+            '<button type="button" class="btn btn--primary quiz-add-match-btn" id="quiz-add-match-btn">' +
+              escapeHtml(t('quiz.addMatchBtn', 'ADD MATCH TO CART')) +
+            '</button>' +
           '</div>' +
-        '</div>' +
-        '<div class="quiz-result-actions">' +
-          '<button type="button" class="btn btn--primary btn--sm quiz-add-match-btn" id="quiz-add-match-btn">' +
-            escapeHtml(t('quiz.addMatchBtn', 'ADD MATCH TO CART')) +
-          '</button>' +
-          '<button type="button" class="btn btn--outline-primary btn--xs quiz-customize-btn" id="quiz-customize-btn">' +
-            escapeHtml(t('quiz.openConfiguratorBtn', 'Customize Further')) +
-          '</button>' +
-          '<button type="button" class="quiz-retake-btn" id="quiz-retake-btn">' +
-            escapeHtml(t('quiz.retakeBtn', 'Retake Quiz')) +
-          '</button>' +
+          '<div class="quiz-result-secondary-actions">' +
+            '<button type="button" class="quiz-retake-btn" id="quiz-retake-btn">' +
+              escapeHtml(t('quiz.retakeBtn', 'Retake Quiz')) +
+            '</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
   }
