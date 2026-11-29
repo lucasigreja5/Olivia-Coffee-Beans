@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Lato:wght@400;500;700;900&family=Merriweather:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=0.3.2">
-  <link rel="stylesheet" href="m2-styles.css?v=0.3.2">
-  <script src="data/products.js?v=0.3.2" defer></script>
-  <script src="data/i18n.js?v=0.3.2" defer></script>
-  <script src="data/m2-data.js?v=0.3.2" defer></script>
-  <script src="app.js?v=0.3.2" defer></script>
-  <script src="m2-features.js?v=0.3.2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=0.4.1">
+  <link rel="stylesheet" href="m2-styles.css?v=0.4.1">
+  <script src="data/products.js?v=0.4.1" defer></script>
+  <script src="data/i18n.js?v=0.4.1" defer></script>
+  <script src="data/m2-data.js?v=0.4.1" defer></script>
+  <script src="app.js?v=0.4.1" defer></script>
+  <script src="m2-features.js?v=0.4.1" defer></script>
   <!-- TODO(v1.0): Remove QA viewport switcher before v1.0 production release -->
-  <script src="qa-viewport.js?v=0.3.2" defer></script>
+  <script src="qa-viewport.js?v=0.4.1" defer></script>
 </head>
 <body data-view="home">
   <header class="site-header" id="site-header">
@@ -333,6 +333,7 @@
             <p class="story-body" data-i18n="features.band2Body">
               We know the source of every bean we roast. Using direct-trade partnerships we can ensure total transparency and fair wages for every farmer.
             </p>
+            <button type="button" class="btn btn--accent btn--md story-impact-btn" id="open-impact-modal-btn" data-action="open-impact" data-i18n="features.openImpactBtn">EXPLORE IMPACT TRACKER</button>
           </div>
         </div>
       </article>
@@ -352,6 +353,7 @@
             <p class="story-body" data-i18n="features.band3Body">
               From solar-powered roasts to compostable packaging, we ensure your morning caffeine fix leaves no footprint behind.
             </p>
+            <button type="button" class="btn btn--accent btn--md story-impact-btn" id="open-roasting-modal-btn" data-action="open-roasting" data-i18n="features.openRoastingBtn">EXPLORE ZERO WASTE</button>
           </div>
         </div>
       </article>
@@ -368,48 +370,10 @@
             <p class="story-body" data-i18n="features.band4Body">
               A portion of every sale funds schools and clean water projects in our growing regions. Your coffee helps us build a better future.
             </p>
+            <button type="button" class="btn btn--accent btn--md story-impact-btn" id="open-community-modal-btn" data-action="open-community" data-i18n="features.openCommunityBtn">EXPLORE COMMUNITY IMPACT</button>
           </div>
         </div>
       </article>
-
-      <!-- Interactive Farm-to-Cup Origin & Impact Tracker -->
-      <section id="impact-tracker" class="impact-tracker-section" aria-labelledby="impact-heading">
-        <div class="impact-tracker-inner">
-          <header class="impact-header">
-            <p class="impact-eyebrow" data-i18n="impact.eyebrow">TRANSPARENT LOT DOSSIER</p>
-            <h2 id="impact-heading" class="impact-title" data-i18n="impact.title">SEED-TO-CUP IMPACT TRACKER</h2>
-            <p class="impact-subtitle" data-i18n="impact.subtitle">
-              Inspect the exact farm origin, price split, clean water liters, and rural school hours funded by every bag.
-            </p>
-          </header>
-          <div class="impact-tracker-content" id="impact-tracker-content"></div>
-        </div>
-      </section>
-
-      <!-- Sticky / Floating Features CTA Bar + Toast -->
-      <div class="features-cta-bar" id="features-cta-bar">
-        <div class="cart-toast" id="cart-toast" role="status" aria-live="polite" hidden>
-          <button type="button" class="toast-close-btn" id="toast-close-btn" data-i18n-aria="features.toastDismissAria" aria-label="Dismiss notification">
-            <img src="assets/icon-close-dark.svg" width="21" height="21" alt="">
-          </button>
-          <div class="toast-bag-thumb" aria-hidden="true">
-            <img class="bag-photo" src="assets/coffee-bag.png" alt="">
-            <img class="bag-logo" src="assets/logo-green.svg" width="40" height="13" alt="">
-          </div>
-          <div class="toast-text">
-            <p class="toast-title" data-i18n="features.toastTitle">ADDED TO CART!</p>
-            <p class="toast-subtitle" id="toast-subtitle">1x Eco-First Espresso Starter Pack (250g) - $24.00</p>
-          </div>
-          <span class="toast-pointer" aria-hidden="true"></span>
-        </div>
-
-        <div class="features-cta-buttons">
-          <button type="button" class="btn btn--cream btn--features-add" id="add-to-cart-btn" data-i18n="features.addToCartBtn">ADD TO CART</button>
-          <a href="#cart" class="btn btn--features-checkout" id="checkout-cta-btn" data-nav="cart">
-            <span class="desktop-only-text" data-i18n="features.goToCheckoutDesktop">GO TO </span><span data-i18n="features.checkoutBtn">CHECKOUT</span>
-          </a>
-        </div>
-      </div>
     </section>
 
     <!-- VIEW 4: CHECKOUT -->
@@ -600,7 +564,7 @@
 
       <div class="footer-bottom">
         <p class="footer-copy" data-i18n="footer.copyright">© 2026 Olívia Coffee Beans. All rights reserved.</p>
-        <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.3.2</span> · <span data-i18n="footer.demoNote">Interactive storefront experience — no real charges are processed.</span></p>
+        <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.4.1</span> · <span data-i18n="footer.demoNote">Interactive storefront experience — no real charges are processed.</span></p>
       </div>
     </footer>
   </main>
@@ -770,6 +734,48 @@
         <h2 class="quiz-modal-title" id="quiz-modal-title" data-i18n="quiz.title">FIND YOUR PERFECT ROAST</h2>
       </div>
       <div class="quiz-modal-body" id="quiz-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SEED-TO-CUP IMPACT TRACKER MODAL -->
+  <div id="impact-modal" class="impact-modal" role="dialog" aria-modal="true" aria-labelledby="impact-modal-title" aria-hidden="true" hidden>
+    <div class="impact-modal-backdrop" data-action="close-impact"></div>
+    <div class="impact-modal-dialog">
+      <button type="button" class="impact-close-btn" id="impact-close-btn" data-action="close-impact" data-i18n-aria="modal.closeAria" aria-label="Close impact tracker">
+        <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
+      </button>
+      <div class="impact-modal-header">
+        <h2 class="impact-modal-title" id="impact-modal-title" data-i18n="impact.title">SEED-TO-CUP IMPACT TRACKER</h2>
+      </div>
+      <div class="impact-tracker-content" id="impact-tracker-content"></div>
+    </div>
+  </div>
+
+  <!-- ZERO WASTE ROASTING MODAL -->
+  <div id="roasting-modal" class="impact-modal" role="dialog" aria-modal="true" aria-labelledby="roasting-modal-title" aria-hidden="true" hidden>
+    <div class="impact-modal-backdrop" data-action="close-roasting"></div>
+    <div class="impact-modal-dialog">
+      <button type="button" class="impact-close-btn" id="roasting-close-btn" data-action="close-roasting" data-i18n-aria="modal.closeAria" aria-label="Close zero waste details">
+        <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
+      </button>
+      <div class="impact-modal-header">
+        <h2 class="impact-modal-title" id="roasting-modal-title" data-i18n="impact.roastingModalTitle">ZERO WASTE &amp; SOLAR ROASTING</h2>
+      </div>
+      <div class="impact-tracker-content" id="roasting-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- PEOPLE OVER PROFIT MODAL -->
+  <div id="community-modal" class="impact-modal" role="dialog" aria-modal="true" aria-labelledby="community-modal-title" aria-hidden="true" hidden>
+    <div class="impact-modal-backdrop" data-action="close-community"></div>
+    <div class="impact-modal-dialog">
+      <button type="button" class="impact-close-btn" id="community-close-btn" data-action="close-community" data-i18n-aria="modal.closeAria" aria-label="Close community impact">
+        <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
+      </button>
+      <div class="impact-modal-header">
+        <h2 class="impact-modal-title" id="community-modal-title" data-i18n="impact.communityModalTitle">PEOPLE &amp; COMMUNITY IMPACT</h2>
+      </div>
+      <div class="impact-tracker-content" id="community-modal-content"></div>
     </div>
   </div>
 </body>

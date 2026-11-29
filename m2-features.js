@@ -409,13 +409,58 @@
   });
 
   // --------------------------------------------------------------------------
-  // FEATURE 2: Interactive Farm-to-Cup Origin & Impact Tracker
+  // FEATURE 2: Interactive Our Story Modals (Impact, Zero Waste, Community)
   // --------------------------------------------------------------------------
+  var impactModal = document.getElementById('impact-modal');
+  var impactCloseBtn = document.getElementById('impact-close-btn');
   var impactContentEl = document.getElementById('impact-tracker-content');
+  var roastingModal = document.getElementById('roasting-modal');
+  var roastingCloseBtn = document.getElementById('roasting-close-btn');
+  var roastingContentEl = document.getElementById('roasting-modal-content');
+  var communityModal = document.getElementById('community-modal');
+  var communityCloseBtn = document.getElementById('community-close-btn');
+  var communityContentEl = document.getElementById('community-modal-content');
   var impactState = {
     selectedLotId: 'starter-pack',
     bagsPerYear: 6
   };
+
+  function openStoryModal(modalEl, closeBtnEl, renderFn) {
+    if (!modalEl) return;
+    if (typeof renderFn === 'function') renderFn();
+    modalEl.hidden = false;
+    modalEl.setAttribute('aria-hidden', 'false');
+    if (closeBtnEl) {
+      setTimeout(function () { closeBtnEl.focus(); }, 40);
+    }
+  }
+
+  function closeStoryModal(modalEl) {
+    if (!modalEl || modalEl.hidden) return;
+    modalEl.hidden = true;
+    modalEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function openImpactModal() { openStoryModal(impactModal, impactCloseBtn, renderImpactTracker); }
+  function closeImpactModal() { closeStoryModal(impactModal); }
+  function openRoastingModal() { openStoryModal(roastingModal, roastingCloseBtn, renderRoastingModal); }
+  function closeRoastingModal() { closeStoryModal(roastingModal); }
+  function openCommunityModal() { openStoryModal(communityModal, communityCloseBtn, renderCommunityModal); }
+  function closeCommunityModal() { closeStoryModal(communityModal); }
+
+  window.addEventListener('ocb:open-impact', openImpactModal);
+  window.addEventListener('ocb:close-impact', closeImpactModal);
+  window.addEventListener('ocb:open-roasting', openRoastingModal);
+  window.addEventListener('ocb:close-roasting', closeRoastingModal);
+  window.addEventListener('ocb:open-community', openCommunityModal);
+  window.addEventListener('ocb:close-community', closeCommunityModal);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (impactModal && !impactModal.hidden) closeImpactModal();
+    if (roastingModal && !roastingModal.hidden) closeRoastingModal();
+    if (communityModal && !communityModal.hidden) closeCommunityModal();
+  });
 
   function updateImpactMetricsInPlace() {
     var product = getProductById(impactState.selectedLotId);
@@ -423,7 +468,7 @@
     var lot = lotMap[impactState.selectedLotId];
     if (!product || !lot) return;
 
-    var bags = Math.min(12, Math.max(1, parseInt(impactState.bagsPerYear, 10) || 6));
+    var bags = Math.min(11, Math.max(1, parseInt(impactState.bagsPerYear, 10) || 6));
     var lang = getLang();
     var co2PerBag = (product.lotMetadata && product.lotMetadata.co2OffsetKg) || 1.2;
 
@@ -433,154 +478,275 @@
     var totalWater = Math.round((lot.cleanWaterLitersPerBag || 0) * bags);
     var totalSchool = round1((lot.schoolHoursPerBag || 0) * bags);
 
-    var bagsValEl = document.getElementById('impact-bags-val');
-    var summaryCountEl = document.getElementById('impact-summary-bags');
-    var co2El = document.getElementById('impact-metric-co2');
-    var incomeEl = document.getElementById('impact-metric-income');
-    var waterEl = document.getElementById('impact-metric-water');
-    var schoolEl = document.getElementById('impact-metric-school');
+    document.querySelectorAll('[data-impact-bags-val]').forEach(function (el) {
+      el.textContent = String(bags);
+    });
 
-    if (bagsValEl) bagsValEl.textContent = String(bags);
-    if (summaryCountEl) summaryCountEl.textContent = String(bags);
-    if (co2El) co2El.textContent = formatNumber(totalCo2, 1) + ' kg CO₂e';
+    var incomeEl = document.getElementById('community-metric-income');
+    var waterEl = document.getElementById('community-metric-water');
+    var schoolEl = document.getElementById('community-metric-school');
+
     if (incomeEl) incomeEl.textContent = formatPrice(totalUsd, totalBrl, lang);
     if (waterEl) waterEl.textContent = formatNumber(totalWater, 0) + ' ' + t('impact.cleanWaterUnit', 'Liters');
     if (schoolEl) schoolEl.textContent = formatNumber(totalSchool, 1) + ' ' + t('impact.schoolHoursUnit', 'Hours');
   }
 
-  function renderImpactTracker() {
-    if (!impactContentEl) return;
-    var products = CATALOG.products || [];
-    var lotMap = M2.impactTracker || {};
-    if (!products.length) return;
+  function getStoryProducts() {
+    return (CATALOG.products || []).filter(function (p) {
+      return !p.oneTimeOnly && p.id !== 'discovery-flight';
+    });
+  }
 
-    if (!lotMap[impactState.selectedLotId]) {
+  function getActiveLotContext() {
+    var products = getStoryProducts();
+    var lotMap = M2.impactTracker || {};
+    if (!products.length) return null;
+    var exists = products.some(function (p) { return p.id === impactState.selectedLotId; });
+    if (!exists || !lotMap[impactState.selectedLotId]) {
       impactState.selectedLotId = products[0].id;
     }
-
     var product = getProductById(impactState.selectedLotId);
     var lot = lotMap[impactState.selectedLotId] || {};
-    var meta = product.lotMetadata || {};
-    var breakdown = lot.priceBreakdown || { farmerPct: 48, roastingPackPct: 34, communityFundPct: 18 };
-    var bags = impactState.bagsPerYear;
+    return {
+      products: products,
+      product: product,
+      lot: lot,
+      meta: product.lotMetadata || {},
+      breakdown: lot.priceBreakdown || { farmerPct: 48, roastingPackPct: 34, communityFundPct: 18 },
+      bags: impactState.bagsPerYear
+    };
+  }
 
-    var pillsHtml = products.map(function (p) {
-      var pLot = lotMap[p.id] || {};
-      var active = p.id === impactState.selectedLotId;
+  function buildLotSwitcherHtml(products) {
+    var activeIdx = products.findIndex(function (p) { return p.id === impactState.selectedLotId; });
+    if (activeIdx < 0) activeIdx = 0;
+    var activeProduct = products[activeIdx];
+    var dotsHtml = products.map(function (p, idx) {
+      var isCurrent = idx === activeIdx;
       return (
-        '<button type="button" class="impact-lot-pill' + (active ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-pressed="' + String(active) + '">' +
-          '<span class="impact-pill-code">' + escapeHtml(pLot.lotCode || p.sku) + '</span>' +
-          '<span class="impact-pill-name">' + escapeHtml(pickLoc(p.name)) + '</span>' +
-        '</button>'
+        '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(pickLoc(p.name)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
       );
     }).join('');
 
-    impactContentEl.innerHTML =
-      '<div class="impact-lot-selector">' +
-        '<span class="impact-selector-label">' + escapeHtml(t('impact.selectLotLabel', 'Select a Coffee Lot')) + '</span>' +
-        '<div class="impact-lot-pills" role="group" aria-label="' + escapeHtml(t('impact.selectLotLabel', 'Select a Coffee Lot')) + '">' +
-          pillsHtml +
+    return (
+      '<div class="impact-lot-switcher" role="region" aria-label="' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '">' +
+        '<span class="impact-selector-label">' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '</span>' +
+        '<div class="impact-lot-stepper">' +
+          '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="Previous coffee">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
+          '</button>' +
+          '<div class="impact-step-current">' +
+            '<span class="impact-step-name">' + escapeHtml(pickLoc(activeProduct.name)) + '</span>' +
+            '<span class="impact-step-count">' + (activeIdx + 1) + ' / ' + products.length + '</span>' +
+          '</div>' +
+          '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="Next coffee">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
+          '</button>' +
         '</div>' +
-      '</div>' +
+        '<div class="impact-lot-dots">' + dotsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildBagSliderHtml(sliderId, bags) {
+    return (
+      '<div class="impact-slider-wrap">' +
+        '<div class="impact-slider-head">' +
+          '<label for="' + escapeHtml(sliderId) + '" class="impact-slider-label">' + escapeHtml(t('impact.calculatorBagsLabel', 'Bags per year')) + '</label>' +
+          '<strong class="impact-bags-badge"><span data-impact-bags-val>' + bags + '</span></strong>' +
+        '</div>' +
+        '<input type="range" id="' + escapeHtml(sliderId) + '" class="impact-slider" min="1" max="11" step="1" value="' + bags + '">' +
+        '<div class="impact-slider-scale" aria-hidden="true"><span>1</span><span>6</span><span>11</span></div>' +
+      '</div>'
+    );
+  }
+
+  function buildShopFooterHtml(productId) {
+    return (
+      '<div class="impact-modal-footer">' +
+        '<button type="button" class="btn btn--primary impact-shop-btn" data-impact-shop="' + escapeHtml(productId) + '">' +
+          escapeHtml(t('impact.shopThisLotBtn', 'SHOP THIS LOT')) +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function renderImpactTracker() {
+    if (!impactContentEl) return;
+    var ctx = getActiveLotContext();
+    if (!ctx) return;
+
+    impactContentEl.innerHTML =
+      buildLotSwitcherHtml(ctx.products) +
       '<div class="impact-grid">' +
         '<article class="impact-dossier-card">' +
           '<div class="impact-dossier-head">' +
             '<div>' +
-              '<span class="impact-lot-code">' + escapeHtml(t('impact.lotCodeLabel', 'Lot Code')) + ': ' + escapeHtml(lot.lotCode || '') + '</span>' +
-              '<h3 class="impact-dossier-title">' + escapeHtml(pickLoc(product.name)) + '</h3>' +
+              '<span class="impact-lot-code">' + escapeHtml(ctx.lot.lotCode || '') + '</span>' +
+              '<h3 class="impact-dossier-title">' + escapeHtml(pickLoc(ctx.product.name)) + '</h3>' +
             '</div>' +
-            '<span class="impact-premium-badge">+' + escapeHtml(meta.wagePremiumPct || 0) + '% ' + escapeHtml(t('impact.wagePremiumLabel', 'Wage Premium')) + '</span>' +
+            '<span class="impact-premium-badge">+' + escapeHtml(ctx.meta.wagePremiumPct || 0) + '% ' + escapeHtml(t('impact.wagePremiumLabel', 'Wage Premium')) + '</span>' +
           '</div>' +
           '<dl class="impact-meta-grid">' +
-            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.farmLabel', 'Partner Farm')) + '</dt><dd>' + escapeHtml(lot.farm || meta.farm || '') + '</dd></div>' +
-            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.regionLabel', 'Growing Region')) + '</dt><dd>' + escapeHtml(pickLoc(lot.region)) + '</dd></div>' +
-            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.harvestLabel', 'Harvest')) + '</dt><dd>' + escapeHtml(lot.harvestDate || meta.harvestDate || '') + '</dd></div>' +
-            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.roastDateLabel', 'Roast Date')) + '</dt><dd>' + escapeHtml(lot.roastDate || meta.roastDate || '') + '</dd></div>' +
+            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.farmLabel', 'Partner Farm')) + '</dt><dd>' + escapeHtml(ctx.lot.farm || ctx.meta.farm || '') + '</dd></div>' +
+            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.regionLabel', 'Growing Region')) + '</dt><dd>' + escapeHtml(pickLoc(ctx.lot.region)) + '</dd></div>' +
+            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.harvestLabel', 'Harvest')) + '</dt><dd>' + escapeHtml(ctx.lot.harvestDate || ctx.meta.harvestDate || '') + '</dd></div>' +
+            '<div class="impact-meta-item"><dt>' + escapeHtml(t('impact.roastDateLabel', 'Roast Date')) + '</dt><dd>' + escapeHtml(ctx.lot.roastDate || ctx.meta.roastDate || '') + '</dd></div>' +
           '</dl>' +
+        '</article>' +
+        '<article class="impact-dossier-card">' +
+          '<h4 class="impact-block-heading">' + escapeHtml(t('impact.priceBreakdownHeading', 'Where Your Bag Price Goes')) + '</h4>' +
+          '<div class="impact-breakdown-bar" role="img" aria-label="' + escapeHtml(t('impact.priceBreakdownHeading', 'Where Your Bag Price Goes')) + '">' +
+            '<span class="impact-seg impact-seg--farmer" style="width:' + ctx.breakdown.farmerPct + '%">' + ctx.breakdown.farmerPct + '%</span>' +
+            '<span class="impact-seg impact-seg--roasting" style="width:' + ctx.breakdown.roastingPackPct + '%">' + ctx.breakdown.roastingPackPct + '%</span>' +
+            '<span class="impact-seg impact-seg--community" style="width:' + ctx.breakdown.communityFundPct + '%">' + ctx.breakdown.communityFundPct + '%</span>' +
+          '</div>' +
+          '<ul class="impact-breakdown-legend">' +
+            '<li class="impact-legend-item"><span class="impact-swatch impact-swatch--farmer"></span><span>' + escapeHtml(t('impact.farmerShareLabel', 'Direct to Farmer')) + ' (' + ctx.breakdown.farmerPct + '%)</span></li>' +
+            '<li class="impact-legend-item"><span class="impact-swatch impact-swatch--roasting"></span><span>' + escapeHtml(t('impact.roastingPackShareLabel', 'Solar Roasting & Compostable Pack')) + ' (' + ctx.breakdown.roastingPackPct + '%)</span></li>' +
+            '<li class="impact-legend-item"><span class="impact-swatch impact-swatch--community"></span><span>' + escapeHtml(t('impact.communityFundShareLabel', 'Rural Water & School Fund')) + ' (' + ctx.breakdown.communityFundPct + '%)</span></li>' +
+          '</ul>' +
+        '</article>' +
+      '</div>' +
+      buildShopFooterHtml(ctx.product.id);
+  }
+
+  function renderRoastingModal() {
+    if (!roastingContentEl) return;
+    var ctx = getActiveLotContext();
+    if (!ctx) return;
+
+    var co2PerBag = (ctx.meta && ctx.meta.co2OffsetKg) || 1.2;
+    var solarKwh = (ctx.lot && ctx.lot.solarKwhPerBag) || 4.0;
+    var huskGrams = (ctx.lot && ctx.lot.huskUpcycledGrams) || 300;
+    var sunIcon =
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>' +
+      '</svg>';
+    var leafIcon =
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>' +
+      '</svg>';
+    var globeIcon =
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>' +
+      '</svg>';
+
+    roastingContentEl.innerHTML =
+      buildLotSwitcherHtml(ctx.products) +
+      '<div class="roasting-pillars-grid">' +
+        '<article class="roasting-pillar-card">' +
+          '<span class="roasting-pillar-icon">' + sunIcon + '</span>' +
+          '<span class="roasting-pillar-eyebrow">' + escapeHtml(t('impact.roastingEnergyLabel', 'Solar Roast Energy')) + '</span>' +
+          '<strong class="roasting-pillar-val">' + escapeHtml(formatNumber(solarKwh, 1) + ' kWh') + '</strong>' +
+          '<p class="roasting-pillar-desc">' + escapeHtml(t('impact.roastingEnergyDesc', '100% solar-powered drum roast')) + '</p>' +
+        '</article>' +
+        '<article class="roasting-pillar-card">' +
+          '<span class="roasting-pillar-icon">' + leafIcon + '</span>' +
+          '<span class="roasting-pillar-eyebrow">' + escapeHtml(t('impact.huskUpcycledLabel', 'Husk Upcycled / Bag')) + '</span>' +
+          '<strong class="roasting-pillar-val">' + escapeHtml(formatNumber(huskGrams, 0) + ' g') + '</strong>' +
+          '<p class="roasting-pillar-desc">' + escapeHtml(t('impact.huskUpcycledDesc', 'Returned to farm as organic mulch')) + '</p>' +
+        '</article>' +
+        '<article class="roasting-pillar-card">' +
+          '<span class="roasting-pillar-icon">' + globeIcon + '</span>' +
+          '<span class="roasting-pillar-eyebrow">' + escapeHtml(t('impact.co2PerBagLabel', 'Carbon Offset / Bag')) + '</span>' +
+          '<strong class="roasting-pillar-val">' + escapeHtml(formatNumber(co2PerBag, 1) + ' kg CO₂e') + '</strong>' +
+          '<p class="roasting-pillar-desc">' + escapeHtml(t('impact.co2PerBagDesc', 'Verified reforestation credit')) + '</p>' +
+        '</article>' +
+      '</div>' +
+      '<div class="roasting-lifecycle-bar">' +
+        '<span class="roasting-lifecycle-badge">' + escapeHtml(t('impact.roastingBadge', '100% Solar & Compostable')) + '</span>' +
+        '<span class="roasting-lifecycle-text">' + escapeHtml(t('impact.roastingLifecycleLabel', 'Bag Lifecycle: Solar Roast → Compostable Pouch → Breaks down into soil in ~90 days')) + '</span>' +
+      '</div>' +
+      buildShopFooterHtml(ctx.product.id);
+  }
+
+  function renderCommunityModal() {
+    if (!communityContentEl) return;
+    var ctx = getActiveLotContext();
+    if (!ctx) return;
+
+    communityContentEl.innerHTML =
+      buildLotSwitcherHtml(ctx.products) +
+      '<div class="impact-grid impact-grid--community">' +
+        '<article class="impact-dossier-card">' +
+          '<div class="impact-dossier-head">' +
+            '<div>' +
+              '<span class="impact-lot-code">' + escapeHtml(ctx.lot.farm || ctx.meta.farm || '') + '</span>' +
+              '<h3 class="impact-dossier-title">' + escapeHtml(pickLoc(ctx.product.name)) + '</h3>' +
+            '</div>' +
+            '<span class="impact-premium-badge">+' + escapeHtml(ctx.meta.wagePremiumPct || 0) + '% ' + escapeHtml(t('impact.wagePremiumLabel', 'Wage Premium')) + '</span>' +
+          '</div>' +
           '<div class="impact-story-block">' +
             '<h4 class="impact-block-heading">' + escapeHtml(t('impact.farmerStoryHeading', 'Producer Story')) + '</h4>' +
-            '<p class="impact-story-text">' + escapeHtml(pickLoc(lot.farmerStory)) + '</p>' +
-          '</div>' +
-          '<div class="impact-breakdown-block">' +
-            '<h4 class="impact-block-heading">' + escapeHtml(t('impact.priceBreakdownHeading', 'Where Your Bag Price Goes')) + '</h4>' +
-            '<div class="impact-breakdown-bar" role="img" aria-label="' + escapeHtml(t('impact.priceBreakdownHeading', 'Where Your Bag Price Goes')) + '">' +
-              '<span class="impact-seg impact-seg--farmer" style="width:' + breakdown.farmerPct + '%">' + breakdown.farmerPct + '%</span>' +
-              '<span class="impact-seg impact-seg--roasting" style="width:' + breakdown.roastingPackPct + '%">' + breakdown.roastingPackPct + '%</span>' +
-              '<span class="impact-seg impact-seg--community" style="width:' + breakdown.communityFundPct + '%">' + breakdown.communityFundPct + '%</span>' +
-            '</div>' +
-            '<ul class="impact-breakdown-legend">' +
-              '<li class="impact-legend-item"><span class="impact-swatch impact-swatch--farmer"></span><span>' + escapeHtml(t('impact.farmerShareLabel', 'Direct to Farmer')) + ' (' + breakdown.farmerPct + '%)</span></li>' +
-              '<li class="impact-legend-item"><span class="impact-swatch impact-swatch--roasting"></span><span>' + escapeHtml(t('impact.roastingPackShareLabel', 'Solar Roasting & Compostable Pack')) + ' (' + breakdown.roastingPackPct + '%)</span></li>' +
-              '<li class="impact-legend-item"><span class="impact-swatch impact-swatch--community"></span><span>' + escapeHtml(t('impact.communityFundShareLabel', 'Rural Water & School Fund')) + ' (' + breakdown.communityFundPct + '%)</span></li>' +
-            '</ul>' +
-          '</div>' +
-          '<div class="impact-dossier-actions">' +
-            '<button type="button" class="btn btn--accent impact-shop-btn" data-impact-shop="' + escapeHtml(product.id) + '">' +
-              escapeHtml(t('impact.shopThisLotBtn', 'SHOP THIS LOT')) +
-            '</button>' +
+            '<p class="impact-story-text">' + escapeHtml(pickLoc(ctx.lot.farmerStory)) + '</p>' +
           '</div>' +
         '</article>' +
         '<aside class="impact-simulator-card">' +
-          '<h3 class="impact-sim-title">' + escapeHtml(t('impact.calculatorTitle', 'Simulate Your Annual Household Impact')) + '</h3>' +
-          '<div class="impact-slider-wrap">' +
-            '<div class="impact-slider-head">' +
-              '<label for="impact-bags-slider" class="impact-slider-label">' + escapeHtml(t('impact.calculatorBagsLabel', 'Bags per year')) + '</label>' +
-              '<strong class="impact-bags-badge"><span id="impact-bags-val">' + bags + '</span></strong>' +
-            '</div>' +
-            '<input type="range" id="impact-bags-slider" class="impact-slider" min="1" max="12" step="1" value="' + bags + '">' +
-            '<div class="impact-slider-scale" aria-hidden="true"><span>1</span><span>6</span><span>12</span></div>' +
-          '</div>' +
-          '<p class="impact-sim-summary">' +
-            escapeHtml(t('impact.calculatorSummaryPrefix', 'Your annual order funds')) + ' (<strong id="impact-summary-bags">' + bags + '</strong> ' + escapeHtml(t('impact.calculatorBagsLabel', 'Bags per year').toLowerCase()) + '):' +
-          '</p>' +
-          '<div class="impact-metrics-grid">' +
-            '<div class="impact-metric-card">' +
-              '<span class="impact-metric-label">' + escapeHtml(t('impact.co2OffsetLabel', 'CO₂ Offset')) + '</span>' +
-              '<strong class="impact-metric-value" id="impact-metric-co2"></strong>' +
-            '</div>' +
+          buildBagSliderHtml('community-bags-slider', ctx.bags) +
+          '<div class="impact-metrics-grid impact-metrics-grid--row">' +
             '<div class="impact-metric-card">' +
               '<span class="impact-metric-label">' + escapeHtml(t('impact.extraIncomeLabel', 'Extra Farmer Income vs. Commodity')) + '</span>' +
-              '<strong class="impact-metric-value" id="impact-metric-income"></strong>' +
+              '<strong class="impact-metric-value" id="community-metric-income"></strong>' +
             '</div>' +
             '<div class="impact-metric-card">' +
               '<span class="impact-metric-label">' + escapeHtml(t('impact.cleanWaterLabel', 'Clean Water Filtered')) + '</span>' +
-              '<strong class="impact-metric-value" id="impact-metric-water"></strong>' +
+              '<strong class="impact-metric-value" id="community-metric-water"></strong>' +
             '</div>' +
             '<div class="impact-metric-card">' +
               '<span class="impact-metric-label">' + escapeHtml(t('impact.schoolHoursLabel', 'Rural School Funding')) + '</span>' +
-              '<strong class="impact-metric-value" id="impact-metric-school"></strong>' +
+              '<strong class="impact-metric-value" id="community-metric-school"></strong>' +
             '</div>' +
           '</div>' +
         '</aside>' +
-      '</div>';
+      '</div>' +
+      buildShopFooterHtml(ctx.product.id);
 
     updateImpactMetricsInPlace();
   }
 
-  if (impactContentEl) {
-    impactContentEl.addEventListener('click', function (e) {
-      var pill = e.target.closest('[data-impact-lot]');
-      if (pill) {
-        impactState.selectedLotId = pill.dataset.impactLot;
-        renderImpactTracker();
+  function bindStoryModalEvents(containerEl, renderFn, closeFn) {
+    if (!containerEl) return;
+    containerEl.addEventListener('click', function (e) {
+      var stepBtn = e.target.closest('[data-impact-step]');
+      if (stepBtn) {
+        var products = getStoryProducts();
+        if (!products.length) return;
+        var curIdx = products.findIndex(function (p) { return p.id === impactState.selectedLotId; });
+        if (curIdx < 0) curIdx = 0;
+        var delta = parseInt(stepBtn.dataset.impactStep, 10) || 1;
+        var nextIdx = (curIdx + delta + products.length) % products.length;
+        impactState.selectedLotId = products[nextIdx].id;
+        renderFn();
+        return;
+      }
+      var dotBtn = e.target.closest('[data-impact-lot]');
+      if (dotBtn) {
+        impactState.selectedLotId = dotBtn.dataset.impactLot;
+        renderFn();
         return;
       }
       var shopBtn = e.target.closest('[data-impact-shop]');
       if (shopBtn) {
         var app = getApp();
         if (app && typeof app.openProductModal === 'function') {
+          closeFn();
           app.openProductModal(shopBtn.dataset.impactShop);
         }
       }
     });
 
-    impactContentEl.addEventListener('input', function (e) {
-      if (e.target && e.target.id === 'impact-bags-slider') {
-        impactState.bagsPerYear = Math.min(12, Math.max(1, parseInt(e.target.value, 10) || 1));
+    containerEl.addEventListener('input', function (e) {
+      if (e.target && e.target.classList.contains('impact-slider')) {
+        impactState.bagsPerYear = Math.min(11, Math.max(1, parseInt(e.target.value, 10) || 1));
         updateImpactMetricsInPlace();
       }
     });
   }
+
+  bindStoryModalEvents(impactContentEl, renderImpactTracker, closeImpactModal);
+  bindStoryModalEvents(roastingContentEl, renderRoastingModal, closeRoastingModal);
+  bindStoryModalEvents(communityContentEl, renderCommunityModal, closeCommunityModal);
 
   // --------------------------------------------------------------------------
   // FEATURE 3: UX/UI Case Study Page (#view-case-study)

@@ -1440,6 +1440,18 @@
         window.dispatchEvent(new CustomEvent('ocb:open-quiz'));
       } else if (action === 'close-quiz') {
         window.dispatchEvent(new CustomEvent('ocb:close-quiz'));
+      } else if (action === 'open-impact') {
+        window.dispatchEvent(new CustomEvent('ocb:open-impact'));
+      } else if (action === 'close-impact') {
+        window.dispatchEvent(new CustomEvent('ocb:close-impact'));
+      } else if (action === 'open-roasting') {
+        window.dispatchEvent(new CustomEvent('ocb:open-roasting'));
+      } else if (action === 'close-roasting') {
+        window.dispatchEvent(new CustomEvent('ocb:close-roasting'));
+      } else if (action === 'open-community') {
+        window.dispatchEvent(new CustomEvent('ocb:open-community'));
+      } else if (action === 'close-community') {
+        window.dispatchEvent(new CustomEvent('ocb:close-community'));
       }
       return;
     }

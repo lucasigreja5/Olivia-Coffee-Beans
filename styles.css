@@ -1653,7 +1653,7 @@ html[lang="pt-BR"] .product-card-btn {
    VIEW 3: PRODUCT DETAILS / FEATURES
    ========================================================================== */
 .view--features {
-  background: #000000;
+  background: var(--ocb-primary-2);
 }
 
 .story-band {
@@ -1665,7 +1665,7 @@ html[lang="pt-BR"] .product-card-btn {
 
 .story-band--intro {
   min-height: 760px;
-  padding: calc(var(--header-height-mobile) + 48px) 24px 136px;
+  padding: calc(var(--header-height-mobile) + 48px) 24px 72px;
   align-items: center;
   justify-content: center;
 }
@@ -1680,7 +1680,7 @@ html[lang="pt-BR"] .product-card-btn {
 }
 
 .story-band--farmer {
-  padding-bottom: 132px;
+  padding-bottom: 56px;
 }
 
 .story-bg {
@@ -1721,12 +1721,12 @@ html[lang="pt-BR"] .product-card-btn {
 }
 
 .story-gradient--intro {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.88) 70%, #000000 100%);
+  background: linear-gradient(180deg, rgba(19, 36, 26, 0.42) 0%, rgba(19, 36, 26, 0.82) 72%, var(--ocb-primary-2) 100%);
 }
 
 .story-gradient--right,
 .story-gradient--left {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.92) 86%, #000000 100%);
+  background: linear-gradient(180deg, rgba(19, 36, 26, 0.12) 0%, rgba(19, 36, 26, 0.58) 70%, rgba(30, 53, 38, 0.88) 100%);
 }
 
 .story-inner {
@@ -1752,7 +1752,7 @@ html[lang="pt-BR"] .product-card-btn {
 }
 
 .story-copy--feature {
-  max-width: 360px;
+  max-width: 440px;
 }
 
 .story-heading {
@@ -1835,8 +1835,10 @@ html[lang="pt-BR"] .product-card-btn {
   bottom: 0;
   height: 97px;
   padding: 16px;
-  background: rgba(50, 50, 50, 0.55);
-  backdrop-filter: blur(6px);
+  background: rgba(30, 53, 38, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 242, 230, 0.16);
   z-index: 50;
   display: flex;
   align-items: center;
@@ -4112,7 +4114,7 @@ body[data-view="confirmation"] .site-footer {
   }
 
   .story-copy--feature {
-    max-width: 610px;
+    max-width: 580px;
   }
 
   .commitments-row {

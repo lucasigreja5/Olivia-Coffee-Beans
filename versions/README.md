@@ -1,6 +1,6 @@
 # Version Archives — Olívia's Coffee Beans
 
-Lean historical snapshots of every release from **`v0.1`** through **`v0.3.2`** so any prior storefront layout can be inspected or reconstructed without duplicating the 40+ MB `assets/` directory.
+Lean historical snapshots of every release from **`v0.1`** through **`v0.4.1`** so any prior storefront layout can be inspected or reconstructed without duplicating the 40+ MB `assets/` directory.
 
 ## Archived Versions
 
@@ -13,7 +13,8 @@ Lean historical snapshots of every release from **`v0.1`** through **`v0.3.2`** 
 | [`v0.2`](./v0.2/) | `v0.2` (`d1cbe29`) | Same 9 files | 1:1 Figma Product Card (`141:1687`), Primary 1 (`#216756`) mobile drawer, Figma `LanguageToggle` (`485:1473`) |
 | [`v0.3`](./v0.3/) | `v0.3` (`ea01269`) | Same 9 files | White section/view backgrounds (`#FFFFFF`), 6th SKU (`mantiqueira-bloom`), customer portraits, archived `TODO(v1.0)` sections, newsletter removed |
 | [`v0.3.1`](./v0.3.1/) | `v0.3.1` (`2d3c1ef`) | Same 9 files | Streamlined product modal, Bag Size slider (`250g`/`500g`/`1kg`), Whole Beans vs. Ground Coffee `.btn--md` icon buttons, standard One-Time + monthly recurring stepper (hidden on `discovery-flight`), `500g`/`1kg` packaging images, QA iframe cache-busting |
-| [`v0.3.2`](./v0.3.2/) | `v0.3.2` | Same 9 files | Redesigned `#quiz-modal` matching `#product-modal` (`920px` max-width, `#216756` outline/solid option cards), beginner-friendly copy without option subtitles, 2-column Match Result View with pouch/grind icons and One-Time default |
+| [`v0.3.2`](./v0.3.2/) | `v0.3.2` (`2ac56bb`) | Same 9 files | Redesigned `#quiz-modal` matching `#product-modal` (`920px` max-width, `#216756` outline/solid option cards), beginner-friendly copy without option subtitles, 2-column Match Result View with pouch/grind icons and One-Time default |
+| [`v0.4.1`](./v0.4.1/) | `v0.4.1` | Same 9 files | Our Story (`#view-features`) deep-forest scrims, removed bottom CTA bar & inline tracker, added `.btn--accent.btn--md` triggers & 3 distinct category popups (`#impact-modal`, `#roasting-modal`, `#community-modal`) with `1/5–5/5` tactile roast stepper, per-roast eco stats, and centered `1–11` community slider |
 
 ## How to Reconstruct Any Version
 

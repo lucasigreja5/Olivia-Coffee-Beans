@@ -234,7 +234,9 @@
       cleanWaterLitersPerBag: 120,
       schoolHoursPerBag: 1.5,
       extraFarmerUsdPerBag: 3.10,
-      extraFarmerBrlPerBag: 15.40
+      extraFarmerBrlPerBag: 15.40,
+      solarKwhPerBag: 4.2,
+      huskUpcycledGrams: 320
     },
     'cerrado-gold': {
       productId: 'cerrado-gold',
@@ -258,7 +260,9 @@
       cleanWaterLitersPerBag: 110,
       schoolHoursPerBag: 1.4,
       extraFarmerUsdPerBag: 2.85,
-      extraFarmerBrlPerBag: 14.15
+      extraFarmerBrlPerBag: 14.15,
+      solarKwhPerBag: 4.5,
+      huskUpcycledGrams: 350
     },
     'serra-verde': {
       productId: 'serra-verde',
@@ -282,7 +286,9 @@
       cleanWaterLitersPerBag: 145,
       schoolHoursPerBag: 1.8,
       extraFarmerUsdPerBag: 3.60,
-      extraFarmerBrlPerBag: 17.85
+      extraFarmerBrlPerBag: 17.85,
+      solarKwhPerBag: 3.6,
+      huskUpcycledGrams: 280
     },
     'chapada-decaf': {
       productId: 'chapada-decaf',
@@ -306,7 +312,9 @@
       cleanWaterLitersPerBag: 135,
       schoolHoursPerBag: 1.6,
       extraFarmerUsdPerBag: 3.20,
-      extraFarmerBrlPerBag: 15.90
+      extraFarmerBrlPerBag: 15.90,
+      solarKwhPerBag: 3.8,
+      huskUpcycledGrams: 310
     },
     'discovery-flight': {
       productId: 'discovery-flight',
@@ -354,7 +362,9 @@
       cleanWaterLitersPerBag: 145,
       schoolHoursPerBag: 1.8,
       extraFarmerUsdPerBag: 3.90,
-      extraFarmerBrlPerBag: 19.40
+      extraFarmerBrlPerBag: 19.40,
+      solarKwhPerBag: 3.4,
+      huskUpcycledGrams: 260
     }
   };
 

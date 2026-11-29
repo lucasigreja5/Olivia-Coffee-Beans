@@ -50,3 +50,12 @@ Chronological summary of design alignment, feature milestones, generated media a
 - **Beginner-Friendly Copy:** Simplified all 3 quiz steps in `EN` and `PT-BR` for casual/non-coffee drinkers and removed `.quiz-option-hint` option subtitles.
 - **2-Column Match Result View:** Replaced the crowded result card with a spacious `0.92fr 1.08fr` layout matching `#product-modal`, removed **Customize Further** and the Delivery box, defaulted all quiz matches to `'one-time'`, and added pouch + grind SVG icons to **Bag Size** and **Grind**.
 - **Browser QA (`localhost:8765`, Desktop `1280×834` & Mobile `402×874`):** Verified all 3 steps, 2-column desktop & stacked mobile result layouts, `Ground Coffee` & `Whole Beans` spec icons, `One-Time Purchase` cart additions, `0` overflow, `0` console errors, and `0` failed HTTP requests.
+
+## `v0.4` – `v0.4.1` — Our Story Redesign & 3 Category Popups
+- **Our Story (`#view-features`):** Replaced `#000000` backgrounds and black gradients with Deep Forest (`#1E3526`) scrims, removed `#features-cta-bar` (`ADD TO CART` / `GO TO CHECKOUT`) and the inline `#impact-tracker` section, and kept Band 1 icons and Bands 2–4 copy clean over photography without liquid-glass boxes.
+- **3 Category Popups & `.btn--md` Triggers:** Added `.btn--accent.btn--md` (`#FEC51B`) buttons under **FROM FARM TO CUP** (`#impact-modal`), **ZERO WASTE ROASTING** (`#roasting-modal`), and **PEOPLE OVER PROFIT** (`#community-modal`):
+  - `#impact-modal`: Origin Dossier + **Where Your Bag Price Goes** split bar.
+  - `#roasting-modal`: Distinct 3-pillar card layout (**Solar Roast Energy** `kWh`, **Husk Upcycled / Bag** `g`, **Carbon Offset / Bag** `kg CO₂e`) + Bag Lifecycle bar.
+  - `#community-modal`: Narrower Producer Story (`0.72fr`) + wider simulator (`1.28fr`) with `1`–`11` Bags/Year slider (`6` centered at `50%`) and 3 single-row metric cards.
+- **Tactile Roast Stepper:** Added `SELECT A ROAST TO VIEW STATS` + `‹` / `›` `#216756` stepper (`1 / 5` – `5 / 5`, excluding `discovery-flight`) and 5 indicator dots across all 3 popups.
+- **Browser QA (`localhost:8765/#features`, Desktop `1280×834` & Mobile `402×874`):** Verified all 3 `.btn--md` buttons (`60px` height), 3 distinct popup layouts, per-roast eco stats, aligned 3-card community row, centered `6` slider label, `0` horizontal overflow, `0` clipping, `0` console errors, and `0` failed HTTP requests.
