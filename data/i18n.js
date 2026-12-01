@@ -128,7 +128,7 @@
         exploreHeading: 'Explore',
         commitmentsHeading: 'Commitments',
         promoHint: 'Welcome codes: OLIVIA15 / BEMVINDO15 (15% off) or FREESHIP',
-        version: 'Olívia Coffee Beans v0.4.2',
+        version: 'Olívia Coffee Beans v0.4.3',
         copyright: '© 2026 Olívia Coffee Beans. All rights reserved.',
         demoNote: 'Interactive storefront experience — no real charges are processed.'
       },
@@ -500,7 +500,7 @@
         exploreHeading: 'Explorar',
         commitmentsHeading: 'Compromissos',
         promoHint: 'Cupons de boas-vindas: BEMVINDO15 / OLIVIA15 (15% OFF) ou FREESHIP',
-        version: 'Olívia Coffee Beans v0.4.2',
+        version: 'Olívia Coffee Beans v0.4.3',
         copyright: '© 2026 Olívia Coffee Beans. Todos os direitos reservados.',
         demoNote: 'Loja interativa de demonstração — nenhuma cobrança real é efetuada.'
       },

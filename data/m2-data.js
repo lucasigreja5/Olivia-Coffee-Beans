@@ -191,8 +191,8 @@
     } else if (brew === 'espresso' && (rhythm === 'try-once' || rhythm === 'daily-solo')) {
       productId = 'starter-pack';
       reason = {
-        en: 'Our flagship Eco-First Espresso Starter Pack delivers syrupy dark-chocolate crema and effortless dial-in for first-time specialty brewers.',
-        'pt-BR': 'Nosso carro-chefe Kit Inicial Espresso Eco-First entrega crema densa de chocolate amargo e preparo descomplicado para quem busca café especial sem erro.'
+        en: 'Our flagship Olívia House Espresso delivers syrupy dark-chocolate crema and effortless dial-in for first-time specialty brewers.',
+        'pt-BR': 'Nosso carro-chefe Espresso da Casa Olívia entrega crema densa de chocolate amargo e preparo descomplicado para quem busca café especial sem erro.'
       };
     } else {
       productId = 'cerrado-gold';

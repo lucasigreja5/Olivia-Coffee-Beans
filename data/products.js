@@ -6,8 +6,8 @@
       id: 'starter-pack',
       sku: 'OCB-ESP-001',
       name: {
-        en: 'Eco-First Espresso Starter Pack',
-        'pt-BR': 'Kit Inicial Espresso Eco-First'
+        en: 'Olívia House Espresso',
+        'pt-BR': 'Espresso da Casa Olívia'
       },
       origin: {
         en: 'Cerrado Mineiro, MG',
@@ -46,8 +46,8 @@
         'pt-BR': 'Carro-Chefe'
       },
       shortDescription: {
-        en: 'Everything you need to start brewing velvety, carbon-neutral espresso at home.',
-        'pt-BR': 'Tudo o que você precisa para preparar um espresso aveludado e carbono neutro em casa.'
+        en: 'Our flagship, carbon-neutral house espresso crafted for velvety everyday shots.',
+        'pt-BR': 'Nosso espresso da casa carro-chefe, carbono neutro e aveludado para o dia a dia.'
       },
       description: {
         en: 'Our signature Cerrado Mineiro blend roasted in solar-powered small batches for thick crema, balanced sweetness, and zero bitterness. Packaged in 100% home-compostable kraft bags.',
@@ -317,7 +317,7 @@
         en: '3 x 150g (450g Set)',
         'pt-BR': '3 x 150g (Kit 450g)'
       },
-      image: 'assets/product-discovery-flight.png',
+      image: 'assets/product-discovery-flight.jpg',
       isKraftOverlay: false,
       priceUsd: 36.00,
       priceBrl: 179.00,
@@ -518,8 +518,8 @@
       verified: true,
       productId: 'starter-pack',
       productName: {
-        en: 'Eco-First Espresso Starter Pack',
-        'pt-BR': 'Kit Inicial Espresso Eco-First'
+        en: 'Olívia House Espresso',
+        'pt-BR': 'Espresso da Casa Olívia'
       },
       date: '2026-11-12',
       title: {
@@ -527,8 +527,8 @@
         'pt-BR': 'Crema impecável e consciência tranquila'
       },
       quote: {
-        en: 'I switched our home espresso machine to the Starter Pack two months ago. Thick hazelnut crema every morning, and knowing the pouch goes straight into our compost bin makes it taste even better.',
-        'pt-BR': 'Troquei o café da nossa máquina de espresso pelo Kit Inicial há dois meses. Crema de avelã densa toda manhã, e saber que o pacote vai direto para a composteira torna tudo ainda melhor.'
+        en: 'I switched our home espresso machine to Olívia House Espresso two months ago. Thick hazelnut crema every morning, and knowing the pouch goes straight into our compost bin makes it taste even better.',
+        'pt-BR': 'Troquei o café da nossa máquina de espresso pelo Espresso da Casa Olívia há dois meses. Crema de avelã densa toda manhã, e saber que o pacote vai direto para a composteira torna tudo ainda melhor.'
       }
     },
     {

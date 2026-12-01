@@ -65,3 +65,7 @@ Chronological summary of design alignment, feature milestones, generated media a
 - **Our Roasts & Flights (`#shop`):** Removed `.shop-toolbar` (filter pills and Sort by dropdown) so all 6 roasts display directly.
 - **Our Story (`#features`) & Cart Drawer:** Left-aligned copy/buttons on left-side bands, right-aligned on right-side bands, balanced `.story-subheading` (`clamp(18px, 4.4vw, 24px); text-wrap: balance;`) to prevent orphan wrapping, and matched `#cd-promo-input` and `#cd-promo-apply-btn` at `42px` height.
 - **Browser QA (`localhost:8765`, Desktop `1280×834` & Mobile `402×874`):** Verified all 6 layout/alignment fixes and balanced subheading (`1` line Desktop, `2` balanced lines Mobile), `0` console errors, and `0` failed HTTP requests.
+
+## 0.4.2 (2026-12-01) — Product Copy & Packaging Asset Refresh + Handoff
+- **Catalog & Assets (data/products.js, ssets/):** Renamed flagship SKU starter-pack to **Olívia House Espresso** (Espresso da Casa Olívia in PT-BR), updated its short description and ev-1 quote, switched discovery-flight to ssets/product-discovery-flight.jpg, and refreshed 500g/1kg pouch .jpg assets across all 5 variable-size SKUs.
+- **Handoff Sync:** Updated docs/CONVERSATION_HISTORY.md and sanitized docs/history/conversation_log.json, committed locally on main, and archived Olivia Coffee Beans-handoff-011226-<HHMM>.zip.
