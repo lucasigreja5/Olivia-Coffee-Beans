@@ -59,3 +59,9 @@ Chronological summary of design alignment, feature milestones, generated media a
   - `#community-modal`: Narrower Producer Story (`0.72fr`) + wider simulator (`1.28fr`) with `1`–`11` Bags/Year slider (`6` centered at `50%`) and 3 single-row metric cards.
 - **Tactile Roast Stepper:** Added `SELECT A ROAST TO VIEW STATS` + `‹` / `›` `#216756` stepper (`1 / 5` – `5 / 5`, excluding `discovery-flight`) and 5 indicator dots across all 3 popups.
 - **Browser QA (`localhost:8765/#features`, Desktop `1280×834` & Mobile `402×874`):** Verified all 3 `.btn--md` buttons (`60px` height), 3 distinct popup layouts, per-roast eco stats, aligned 3-card community row, centered `6` slider label, `0` horizontal overflow, `0` clipping, `0` console errors, and `0` failed HTTP requests.
+
+## `v0.4.2` — Storefront Polish, Alignment & Shop Cleanup
+- **Hero & Section Spacing:** Left-aligned `.hero-title`, `.hero-subtitle`, and `.hero-actions`; matched top/bottom CTA spacing (`48px`/`64px`) on **Featured Roasts** and **Brewing Social Equity**.
+- **Our Roasts & Flights (`#shop`):** Removed `.shop-toolbar` (filter pills and Sort by dropdown) so all 6 roasts display directly.
+- **Our Story (`#features`) & Cart Drawer:** Left-aligned copy/buttons on left-side bands, right-aligned on right-side bands, balanced `.story-subheading` (`clamp(18px, 4.4vw, 24px); text-wrap: balance;`) to prevent orphan wrapping, and matched `#cd-promo-input` and `#cd-promo-apply-btn` at `42px` height.
+- **Browser QA (`localhost:8765`, Desktop `1280×834` & Mobile `402×874`):** Verified all 6 layout/alignment fixes and balanced subheading (`1` line Desktop, `2` balanced lines Mobile), `0` console errors, and `0` failed HTTP requests.
