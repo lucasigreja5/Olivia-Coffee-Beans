@@ -2,9 +2,20 @@
 
 - **Project:** Olívia's Coffee Beans E-Commerce Storefront
 - **Current Version:** `v0.5.1` (`v0.4.3` preserved in `versions/v0.4.3/` and Git tag `v0.4.3`)
+- **Status:** Active `v0.5.1` editorial redesign — full-bleed hero photograph (`assets/Gemini_Generated_Image_24vxko24vxko24vx.jpg`), directional contrast scrims, and responsive hero framing verified in headless Chromium (`1440×900`, `768×1024`, `402×874`).
 - **Branch / Origin:** `main` (`https://github.com/lucasigreja5/Olivia-Coffee-Beans.git`)
 - **Primary Figma Design:** [Olívia's Coffee Beans Ecom v1](https://www.figma.com/design/V78KcA8hZVRIvB6y1Hh7T4/Ol%C3%ADvia-s-Coffee-Beans-Ecom-v1) (`ProductCard`: `141:1687`, `LanguageToggle`: `485:1473`)
 - **Architecture:** Zero-build static storefront (`HTML5` + `CSS3` + vanilla ES6 `JavaScript`) configured for GitHub Pages deployment.
+
+---
+
+## 0. Latest Changes Since Previous `v0.5.1` Snapshot
+
+- **Full-Bleed Hero Banner (`index.html`, `v05-redesign.css`, `assets/`):**
+  - Replaced the cutout `.hero-poster-stage` composition with edge-to-edge `.hero-bg-bleed` photography using `assets/Gemini_Generated_Image_24vxko24vxko24vx.jpg` (`2624×1632`) and a multi-stop `.hero-bg-scrim` gradient fading seamlessly into `#1E3526` Featured Roasts.
+  - Separated `<h1 id="hero-heading" class="hero-title">` from `.hero-copy-col` so `ECO-FIRST ESPRESSO` spans the upper band while the subtitle and CTA buttons anchor cleanly in the lower foliage zone without obstructing the barista's hands or fluted espresso glass.
+  - Added `assets/hero-banner-fullbleed.jpg` and `assets/hero-banner-mobile.jpg` (intermediate full-bleed variants generated prior to adopting the user-supplied photograph).
+  - Verified in headless Chromium (`1440×900` EN & PT-BR, `768×1024` tablet, `402×874` mobile) with `0` horizontal overflow, `0` broken images, `0` console errors, and `0` failed local requests.
 
 ---
 
@@ -22,7 +33,7 @@
 | `data/i18n.js` | `window.OCB_I18N` and `window.OCB_FORMAT_PRICE` (`en` USD `$` and `pt-BR` BRL `R$`) |
 | `data/m2-data.js` | `window.OCB_M2` deterministic quiz recommendations and 5-lot impact telemetry |
 | `qa-viewport.js` | Pre-`v1.0` floating `QA Full / Tablet (768px) / Mobile (402px)` preview toolbar (`TODO(v1.0)` removal) |
-| `assets/` | Images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, branded kraft coffee pouch photos including `500g`/`1kg` variants, roastery quiz banner, aerial solar farm hero, story photography, and 3 customer portrait `.jpg` files) |
+| `assets/` | Images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, branded kraft coffee pouch photos including `500g`/`1kg` variants, full-bleed hero photography including `Gemini_Generated_Image_24vxko24vxko24vx.jpg`, roastery quiz banner, aerial solar farm hero, story photography, and 3 customer portrait `.jpg` files) |
 | `versions/` | Lean historical archives (`v0.1` through `v0.4.3` + `shared-legacy-assets/` & `README.md`) for reconstructing prior builds without duplicating `assets/` |
 | `.github/workflows/` | GitHub Pages CI/CD workflows (`static.yml`, `jekyll-gh-pages.yml`) |
 | `HANDOFF.md` | This cross-machine handoff guide |
@@ -57,7 +68,17 @@ Before shipping **`v1.0`**, review and decide on these intentionally preserved i
 
 ---
 
-## 4. Rebuild & Resume on Another Computer
+## 4. Next Steps
+
+1. **Iterate on Remaining `v0.5` Sections (`docs/V05_NOTES.md`):**
+   - Polish **Brewing Social Equity** (`#view-home` benefits section) visual/UX layout.
+   - Rethink **Loved by Home Baristas** (customer reviews layout) to showcase portrait photos more prominently.
+2. **Hero Asset Cleanup:** Confirm whether intermediate `assets/hero-banner-fullbleed.jpg` and `assets/hero-banner-mobile.jpg` can be removed now that `assets/Gemini_Generated_Image_24vxko24vxko24vx.jpg` is active.
+3. **Pre-`v1.0` Decisions:** Resolve the `TODO(v1.0)` checklist in Section 3 before tagging `v1.0` or pushing to `origin/main`.
+
+---
+
+## 5. Rebuild & Resume on Another Computer
 
 1. **Extract ZIP or Clone Repo:**
    ```bash
