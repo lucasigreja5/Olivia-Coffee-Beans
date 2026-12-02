@@ -70,12 +70,22 @@
       hero: {
         line1: 'ECO-FIRST',
         line2: 'ESPRESSO',
+        originMeta: 'CERRADO MINEIRO · SUL DE MINAS · BAHIA',
+        roastMeta: 'SOLAR ROASTED DAILY',
+        statLabel: 'Home-Compostable Kraft Bags',
         subtitle: 'A better way to enjoy coffee: carbon-neutral, totally transparent, and focused on the people that make it.',
         highlight: 'And it’s also delicious.',
         buyNow: 'BUY NOW',
         shopRoasts: 'EXPLORE ROASTS',
         learnMore: 'LEARN MORE',
         heroImgAlt: 'Hand holding an iced espresso glass'
+      },
+      marquee: {
+        item1: 'SOLAR-ROASTED',
+        item2: '100% COMPOSTABLE',
+        item3: 'DIRECT TRADE',
+        item4: 'BRAZILIAN SPECIALTY',
+        item5: 'CARBON NEUTRAL'
       },
       featured: {
         eyebrow: 'SMALL-BATCH BRAZILIAN SPECIALTY',
@@ -95,6 +105,9 @@
         pillar2Desc: 'Solar-powered small-batch roasting paired with 100% home-compostable kraft bags and verified agroforestry offsets.',
         pillar3Title: 'Community Reinvestment',
         pillar3Desc: 'Every bag funds rural school supplies and clean-water filtration projects across our partner coffee regions.',
+        stat1: '35–42% ABOVE FAIR TRADE',
+        stat2: '100% SOLAR ROASTED',
+        stat3: '5% RURAL COMMUNITY FUND',
         ctaStory: 'READ FULL IMPACT STORY'
       },
       brewing: {
@@ -128,7 +141,7 @@
         exploreHeading: 'Explore',
         commitmentsHeading: 'Commitments',
         promoHint: 'Welcome codes: OLIVIA15 / BEMVINDO15 (15% off) or FREESHIP',
-        version: 'Olívia Coffee Beans v0.4.3',
+        version: 'Olívia Coffee Beans v0.5.1',
         copyright: '© 2026 Olívia Coffee Beans. All rights reserved.',
         demoNote: 'Interactive storefront experience — no real charges are processed.'
       },
@@ -442,12 +455,22 @@
       hero: {
         line1: 'ECO-FIRST',
         line2: 'ESPRESSO',
+        originMeta: 'CERRADO MINEIRO · SUL DE MINAS · BAHIA',
+        roastMeta: 'TORRA SOLAR DIÁRIA',
+        statLabel: 'Embalagens Kraft Compostáveis',
         subtitle: 'Um jeito melhor de apreciar café: carbono neutro, totalmente transparente e focado nas pessoas que o produzem.',
         highlight: 'E também é delicioso.',
         buyNow: 'COMPRAR AGORA',
         shopRoasts: 'EXPLORAR CAFÉS',
         learnMore: 'SAIBA MAIS',
         heroImgAlt: 'Mão segurando um copo de espresso gelado'
+      },
+      marquee: {
+        item1: 'TORRA SOLAR',
+        item2: '100% COMPOSTÁVEL',
+        item3: 'COMÉRCIO DIRETO',
+        item4: 'CAFÉ ESPECIAL BRASILEIRO',
+        item5: 'CARBONO NEUTRO'
       },
       featured: {
         eyebrow: 'ESPECIAIS BRASILEIROS EM PEQUENOS LOTES',
@@ -467,6 +490,9 @@
         pillar2Desc: 'Torrefação movida a energia solar combinada com embalagens kraft 100% compostáveis e compensação agroflorestal.',
         pillar3Title: 'Reinvestimento Comunitário',
         pillar3Desc: 'Parte de cada pacote financia escolas rurais e projetos de água limpa nas regiões produtoras parceiras.',
+        stat1: '35–42% ACIMA DO MERCADO',
+        stat2: '100% TORRA SOLAR',
+        stat3: '5% FUNDO COMUNITÁRIO RURAL',
         ctaStory: 'CONHEÇA NOSSO IMPACTO'
       },
       brewing: {
@@ -500,7 +526,7 @@
         exploreHeading: 'Explorar',
         commitmentsHeading: 'Compromissos',
         promoHint: 'Cupons de boas-vindas: BEMVINDO15 / OLIVIA15 (15% OFF) ou FREESHIP',
-        version: 'Olívia Coffee Beans v0.4.3',
+        version: 'Olívia Coffee Beans v0.5.1',
         copyright: '© 2026 Olívia Coffee Beans. Todos os direitos reservados.',
         demoNote: 'Loja interativa de demonstração — nenhuma cobrança real é efetuada.'
       },

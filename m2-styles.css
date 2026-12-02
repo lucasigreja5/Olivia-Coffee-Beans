@@ -107,6 +107,27 @@ body[data-view="case-study"] .site-footer {
 .quiz-banner--home {
   max-width: 1162px;
   margin: 0 auto 36px;
+  border: var(--dtc-border, 2px solid #1E3526);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--ocb-primary-2, #1E3526);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quiz-banner--home:hover {
+  transform: translate(-3px, -3px);
+  border-color: var(--ocb-primary-2, #1E3526);
+  box-shadow: 9px 9px 0 var(--ocb-primary-2, #1E3526);
+}
+
+.quiz-banner--home:active {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 var(--ocb-primary-2, #1E3526);
+}
+
+.quiz-banner--home .quiz-banner-btn {
+  border: var(--dtc-border, 2px solid #1E3526);
+  color: var(--ocb-primary-2, #1E3526);
+  box-shadow: 3px 3px 0 var(--ocb-primary-2, #1E3526);
 }
 
 .quiz-banner--shop {

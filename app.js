@@ -21,6 +21,9 @@
     lastOrder: null,
     shopCategory: 'all',
     shopSort: 'featured',
+    homeFilter: 'all',
+    activePillarIndex: 0,
+    activeReviewIndex: 0,
     activeBrewId: 'espresso',
     userEmptiedCart: false,
     modal: {
@@ -48,6 +51,9 @@
 
   // Home dynamic containers
   var featuredGrid = document.getElementById('featured-products-grid');
+  var homeFiltersEl = document.getElementById('home-roast-filters');
+  var benefitsAccordion = document.getElementById('benefits-accordion');
+  var benefitsLiveStat = document.getElementById('benefits-live-stat');
   var brewTabsEl = document.getElementById('brew-tabs');
   var brewPanelEl = document.getElementById('brew-guide-panel');
   var reviewsGrid = document.getElementById('reviews-grid');
@@ -547,6 +553,8 @@
       renderConfirmationReceipt();
     } else if (viewName === 'shop') {
       renderShopGrid();
+    } else if (viewName === 'home' || viewName === 'features') {
+      initDtcRevealObserver();
     }
 
     closeMobileDrawer();
@@ -674,10 +682,135 @@
     );
   }
 
+  function formatIndexBadge(num) {
+    return num < 10 ? '0' + String(num) : String(num);
+  }
+
+  function buildEditorialFlagshipHtml(p, opts) {
+    var cfg = opts || {};
+    var showNumbers = cfg.showNumbers !== false;
+    var showNotes = cfg.showNotes !== false;
+    var name = pickLoc(p.name);
+    var shortDesc = pickLoc(p.shortDescription);
+    var origin = pickLoc(p.origin);
+    var badgeText = p.badge ? pickLoc(p.badge) : 'Flagship';
+    var priceStr = formatPrice(p.priceUsd, p.priceBrl, state.lang);
+    var btnLabel = t('shop.configureBtn', 'CONFIGURE BAG');
+    var notes = (p.tastingNotes && (p.tastingNotes[state.lang] || p.tastingNotes.en)) || [];
+    var notesHtml = showNotes
+      ? ('<div class="editorial-flagship-notes">' +
+          notes.slice(0, 3).map(function (note) {
+            return '<span class="editorial-note-chip">' + escapeHtml(note) + '</span>';
+          }).join('') +
+        '</div>')
+      : '';
+    var pillHtml = showNumbers
+      ? '<span class="editorial-index-pill">01 · ' + escapeHtml(String(badgeText).toUpperCase()) + '</span>'
+      : '';
+
+    return (
+      '<article class="editorial-flagship" data-product-id="' + escapeHtml(p.id) + '" data-open-product="' + escapeHtml(p.id) + '">' +
+        '<div class="editorial-flagship-media">' +
+          pillHtml +
+          '<img class="editorial-flagship-img" src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(name) + '" loading="lazy">' +
+        '</div>' +
+        '<div class="editorial-flagship-body">' +
+          '<div class="editorial-flagship-meta">' + escapeHtml(origin) + ' · ' + escapeHtml(p.altitude || '') + '</div>' +
+          '<h3 class="editorial-flagship-title">' + escapeHtml(name) + '</h3>' +
+          notesHtml +
+          '<p class="editorial-flagship-desc">' + escapeHtml(shortDesc) + '</p>' +
+          '<div class="editorial-flagship-footer">' +
+            '<span class="editorial-flagship-price">' + escapeHtml(priceStr) + '</span>' +
+            '<button type="button" class="btn btn--accent editorial-flagship-btn" data-open-product="' + escapeHtml(p.id) + '">' + escapeHtml(btnLabel) + ' →</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function buildEditorialCardHtml(p, indexNum, opts) {
+    var cfg = opts || {};
+    var showNumbers = cfg.showNumbers !== false;
+    var showNotes = cfg.showNotes !== false;
+    var name = pickLoc(p.name);
+    var origin = pickLoc(p.origin);
+    var notes = (p.tastingNotes && (p.tastingNotes[state.lang] || p.tastingNotes.en)) || [];
+    var notesLine = notes.slice(0, 3).join(' · ') || pickLoc(p.shortDescription);
+    var priceStr = formatPrice(p.priceUsd, p.priceBrl, state.lang);
+    var btnLabel = t('shop.configureBtn', 'CONFIGURE BAG');
+    var numHtml = showNumbers
+      ? '<span class="editorial-card-num">' + escapeHtml(formatIndexBadge(indexNum)) + '</span>'
+      : '';
+    var notesHtml = showNotes
+      ? '<p class="editorial-card-notes">' + escapeHtml(notesLine) + '</p>'
+      : '';
+
+    return (
+      '<article class="editorial-card" data-product-id="' + escapeHtml(p.id) + '" data-open-product="' + escapeHtml(p.id) + '">' +
+        '<div class="editorial-card-media">' +
+          numHtml +
+          '<img class="editorial-card-img" src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(name) + '" loading="lazy">' +
+        '</div>' +
+        '<div class="editorial-card-body">' +
+          '<div class="editorial-card-meta">' + escapeHtml(origin) + '</div>' +
+          '<div class="editorial-card-head">' +
+            '<h3 class="editorial-card-title">' + escapeHtml(name) + '</h3>' +
+            '<span class="editorial-card-price">' + escapeHtml(priceStr) + '</span>' +
+          '</div>' +
+          notesHtml +
+          '<div class="editorial-card-actions">' +
+            '<button type="button" class="editorial-pill-btn" data-open-product="' + escapeHtml(p.id) + '">' + escapeHtml(btnLabel) + ' →</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
   function renderFeaturedProducts() {
     if (!featuredGrid) return;
     var products = CATALOG.products || [];
-    featuredGrid.innerHTML = products.map(buildProductCardHtml).join('');
+    var featuredOpts = { showNumbers: false, showNotes: false };
+
+    if (products.length > 1) {
+      featuredGrid.classList.remove('is-filtered');
+      var flagshipHtml = buildEditorialFlagshipHtml(products[0], featuredOpts);
+      var restHtml = products.slice(1).map(function (p, i) {
+        return buildEditorialCardHtml(p, i + 2, featuredOpts);
+      }).join('');
+      featuredGrid.innerHTML = flagshipHtml + restHtml;
+    } else {
+      featuredGrid.innerHTML = products.map(function (p, i) {
+        return buildEditorialCardHtml(p, i + 1, featuredOpts);
+      }).join('');
+    }
+    initDtcRevealObserver();
+  }
+
+  function syncBenefitsPillar(index) {
+    var idx = Number(index);
+    if (isNaN(idx) || idx < 0 || idx > 2) idx = 0;
+    state.activePillarIndex = idx;
+
+    if (benefitsAccordion) {
+      benefitsAccordion.querySelectorAll('.benefit-item[data-pillar]').forEach(function (item) {
+        var active = Number(item.dataset.pillar) === idx;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-expanded', String(active));
+      });
+    }
+
+    if (benefitsLiveStat) {
+      var fallbackStats = ['35–42% ABOVE FAIR TRADE', '100% SOLAR ROASTED', '5% RURAL COMMUNITY FUND'];
+      benefitsLiveStat.textContent = t('valueProps.stat' + (idx + 1), fallbackStats[idx]);
+    }
+  }
+
+  if (benefitsAccordion) {
+    benefitsAccordion.addEventListener('click', function (e) {
+      var item = e.target.closest('.benefit-item[data-pillar]');
+      if (!item) return;
+      syncBenefitsPillar(Number(item.dataset.pillar));
+    });
   }
 
   function renderBrewGuide() {
@@ -746,36 +879,64 @@
   function renderReviews() {
     if (!reviewsGrid) return;
     var reviews = CATALOG.reviews || [];
-    var ratingAria = t('reviews.ratingAria', '5 out of 5 stars');
+    if (!reviews.length) return;
 
-    reviewsGrid.innerHTML = reviews.map(function (r) {
-      var ratingVal = Number(r.rating || 5);
+    var activeIdx = Number(state.activeReviewIndex || 0);
+    if (activeIdx < 0 || activeIdx >= reviews.length) activeIdx = 0;
+    state.activeReviewIndex = activeIdx;
+
+    var active = reviews[activeIdx];
+    var ratingAria = t('reviews.ratingAria', '5 out of 5 stars');
+    var starsHtml = buildStarsHtml(Number(active.rating || 5));
+
+    var tabsHtml = reviews.map(function (r, idx) {
+      var isSelected = idx === activeIdx;
       var initials = getAuthorInitials(r.author);
-      var authorUpper = String(r.author || '').toUpperCase();
-      var starsHtml = buildStarsHtml(ratingVal);
       var avatarHtml = r.avatar
-        ? '<div class="review-avatar"><img class="review-avatar-img" src="' + escapeHtml(r.avatar) + '" alt="' + escapeHtml(r.author || '') + '" loading="lazy"></div>'
-        : '<div class="review-avatar" aria-hidden="true"><span>' + escapeHtml(initials) + '</span></div>';
+        ? '<span class="review-tab-avatar"><img src="' + escapeHtml(r.avatar) + '" alt="' + escapeHtml(r.author || '') + '" loading="lazy"></span>'
+        : '<span class="review-tab-avatar" aria-hidden="true">' + escapeHtml(initials) + '</span>';
 
       return (
-        '<article class="review-card review-card--light">' +
-          '<div class="review-card-header">' +
-            avatarHtml +
-            '<div class="review-header-info">' +
-              '<h3 class="review-author-name">' + escapeHtml(authorUpper) + '</h3>' +
-              '<div class="review-rating-row" aria-label="' + escapeHtml(ratingAria) + '">' +
-                starsHtml +
-                '<span class="review-rating-num">' + escapeHtml(ratingVal.toFixed(1)) + '</span>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<p class="review-quote">“' + escapeHtml(pickLoc(r.quote)) + '”</p>' +
-          '<footer class="review-footer">' +
-            '<span class="review-meta">' + escapeHtml(r.location) + ' · ' + escapeHtml(pickLoc(r.productName)) + '</span>' +
-          '</footer>' +
-        '</article>'
+        '<button type="button" class="review-tab-pill' + (isSelected ? ' is-active' : '') + '" ' +
+        'role="tab" aria-selected="' + String(isSelected) + '" data-review-index="' + idx + '">' +
+          avatarHtml +
+          '<span class="review-tab-text">' +
+            '<span class="review-tab-name">' + escapeHtml(r.author) + '</span>' +
+            '<span class="review-tab-loc">' + escapeHtml(r.location) + '</span>' +
+          '</span>' +
+        '</button>'
       );
     }).join('');
+
+    reviewsGrid.innerHTML =
+      '<div class="review-stage" role="tabpanel">' +
+        '<div class="review-stage-top">' +
+          '<span class="review-stage-quote-mark" aria-hidden="true">“</span>' +
+          '<div class="review-stage-rating" aria-label="' + escapeHtml(ratingAria) + '">' +
+            starsHtml +
+            '<span class="review-stage-score">' + escapeHtml(Number(active.rating || 5).toFixed(1)) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<blockquote class="review-stage-quote">“' + escapeHtml(pickLoc(active.quote)) + '”</blockquote>' +
+        '<div class="review-stage-attribution">' +
+          '<strong>' + escapeHtml(active.author) + '</strong>' +
+          '<span> · ' + escapeHtml(active.location) + ' · ' + escapeHtml(pickLoc(active.productName)) + '</span>' +
+        '</div>' +
+        '<div class="review-switcher" role="tablist" aria-label="Customer testimonials">' +
+          tabsHtml +
+        '</div>' +
+      '</div>';
+
+    initDtcRevealObserver();
+  }
+
+  if (reviewsGrid) {
+    reviewsGrid.addEventListener('click', function (e) {
+      var btn = e.target.closest('.review-tab-pill[data-review-index]');
+      if (!btn) return;
+      state.activeReviewIndex = Number(btn.dataset.reviewIndex || 0);
+      renderReviews();
+    });
   }
 
   function renderFaqs() {
@@ -833,12 +994,24 @@
     if (items.length === 0) {
       shopGrid.innerHTML = '';
       shopGrid.hidden = true;
+      shopGrid.classList.remove('is-filtered');
       if (shopEmpty) shopEmpty.hidden = false;
     } else {
       shopGrid.hidden = false;
       if (shopEmpty) shopEmpty.hidden = true;
-      shopGrid.innerHTML = items.map(buildProductCardHtml).join('');
+      if (state.shopCategory === 'all' && items.length > 1) {
+        shopGrid.classList.remove('is-filtered');
+        shopGrid.innerHTML = buildEditorialFlagshipHtml(items[0]) + items.slice(1).map(function (p, i) {
+          return buildEditorialCardHtml(p, i + 2);
+        }).join('');
+      } else {
+        shopGrid.classList.add('is-filtered');
+        shopGrid.innerHTML = items.map(function (p, i) {
+          return buildEditorialCardHtml(p, i + 1);
+        }).join('');
+      }
     }
+    initDtcRevealObserver();
   }
 
   if (shopFiltersEl) {
@@ -1507,6 +1680,7 @@
 
     // Re-render dynamic blocks
     renderFeaturedProducts();
+    syncBenefitsPillar(state.activePillarIndex);
     renderBrewGuide();
     renderReviews();
     renderFaqs();
@@ -1891,6 +2065,107 @@
       }
     }
   });
+
+  // --------------------------------------------------------------------------
+  // Scroll-Triggered Staggered Entrances (.dtc-reveal)
+  // --------------------------------------------------------------------------
+  var dtcRevealObserver = null;
+
+  function applyRevealGroup(nodeList, baseDelayMs) {
+    if (!nodeList || !nodeList.length) return;
+    var base = Number(baseDelayMs) || 0;
+    nodeList.forEach(function (el, idx) {
+      el.classList.add('dtc-reveal');
+      el.style.setProperty('--reveal-delay', (base + idx * 60) + 'ms');
+    });
+  }
+
+  function initDtcRevealObserver() {
+    var homeView = document.getElementById('view-home');
+    if (homeView) {
+      applyRevealGroup(homeView.querySelectorAll('.section-header'), 0);
+      var homeQuizBanner = document.getElementById('home-quiz-banner');
+      if (homeQuizBanner) {
+        homeQuizBanner.classList.add('dtc-reveal');
+        homeQuizBanner.style.setProperty('--reveal-delay', '60ms');
+      }
+      applyRevealGroup(homeView.querySelectorAll('.benefit-card, .benefits-panoramic'), 0);
+      if (featuredGrid) {
+        applyRevealGroup(featuredGrid.querySelectorAll('.product-card, .editorial-flagship, .editorial-card'), 0);
+      }
+      if (reviewsGrid) {
+        applyRevealGroup(reviewsGrid.querySelectorAll('.review-card, .review-stage'), 0);
+      }
+    }
+
+    var shopViewEl = document.getElementById('view-shop');
+    if (shopViewEl) {
+      var shopQuizBanner = document.getElementById('shop-quiz-banner');
+      if (shopQuizBanner) {
+        shopQuizBanner.classList.add('dtc-reveal');
+        shopQuizBanner.style.setProperty('--reveal-delay', '60ms');
+      }
+      if (shopGrid) {
+        applyRevealGroup(shopGrid.querySelectorAll('.product-card, .editorial-flagship, .editorial-card'), 0);
+      }
+    }
+
+    var featuresViewEl = document.getElementById('view-features');
+    if (featuresViewEl) {
+      applyRevealGroup(featuresViewEl.querySelectorAll('.story-masthead, .story-chapter-grid, .commitment-btn'), 0);
+    }
+
+    var targets = document.querySelectorAll('.dtc-reveal');
+    if (!targets.length) return;
+
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+      targets.forEach(function (el) {
+        el.classList.add('is-visible');
+      });
+      return;
+    }
+
+    function revealPassed() {
+      var thresholdY = (window.innerHeight || 800) + 40;
+      document.querySelectorAll('.dtc-reveal:not(.is-visible)').forEach(function (el) {
+        if (el.getBoundingClientRect().top <= thresholdY) {
+          el.classList.add('is-visible');
+          if (dtcRevealObserver) dtcRevealObserver.unobserve(el);
+        }
+      });
+    }
+
+    if (!dtcRevealObserver) {
+      dtcRevealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.05,
+        rootMargin: '0px 0px 0px 0px'
+      });
+
+      var scrollRaf = null;
+      window.addEventListener('scroll', function () {
+        if (scrollRaf) return;
+        scrollRaf = window.requestAnimationFrame(function () {
+          scrollRaf = null;
+          revealPassed();
+        });
+      }, { passive: true });
+    }
+
+    targets.forEach(function (el) {
+      if (!el.classList.contains('is-visible')) {
+        dtcRevealObserver.observe(el);
+      }
+    });
+    revealPassed();
+  }
 
   // --------------------------------------------------------------------------
   // Public Bridge for Milestone 2 Features

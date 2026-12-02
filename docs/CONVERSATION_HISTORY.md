@@ -60,12 +60,13 @@ Chronological summary of design alignment, feature milestones, generated media a
 - **Tactile Roast Stepper:** Added `SELECT A ROAST TO VIEW STATS` + `‹` / `›` `#216756` stepper (`1 / 5` – `5 / 5`, excluding `discovery-flight`) and 5 indicator dots across all 3 popups.
 - **Browser QA (`localhost:8765/#features`, Desktop `1280×834` & Mobile `402×874`):** Verified all 3 `.btn--md` buttons (`60px` height), 3 distinct popup layouts, per-roast eco stats, aligned 3-card community row, centered `6` slider label, `0` horizontal overflow, `0` clipping, `0` console errors, and `0` failed HTTP requests.
 
-## `v0.4.2` — Storefront Polish, Alignment & Shop Cleanup
-- **Hero & Section Spacing:** Left-aligned `.hero-title`, `.hero-subtitle`, and `.hero-actions`; matched top/bottom CTA spacing (`48px`/`64px`) on **Featured Roasts** and **Brewing Social Equity**.
-- **Our Roasts & Flights (`#shop`):** Removed `.shop-toolbar` (filter pills and Sort by dropdown) so all 6 roasts display directly.
-- **Our Story (`#features`) & Cart Drawer:** Left-aligned copy/buttons on left-side bands, right-aligned on right-side bands, balanced `.story-subheading` (`clamp(18px, 4.4vw, 24px); text-wrap: balance;`) to prevent orphan wrapping, and matched `#cd-promo-input` and `#cd-promo-apply-btn` at `42px` height.
-- **Browser QA (`localhost:8765`, Desktop `1280×834` & Mobile `402×874`):** Verified all 6 layout/alignment fixes and balanced subheading (`1` line Desktop, `2` balanced lines Mobile), `0` console errors, and `0` failed HTTP requests.
+## `v0.4.2` (2026-12-01) — Product Copy & Packaging Asset Refresh + Handoff
+- **Catalog & Assets (`data/products.js`, `assets/`):** Renamed flagship SKU `starter-pack` to **Olívia House Espresso** (`Espresso da Casa Olívia` in PT-BR), updated its short description and `rev-1` quote, switched `discovery-flight` to `assets/product-discovery-flight.jpg`, and refreshed `500g`/`1kg` pouch `.jpg` assets across all 5 variable-size SKUs.
+- **Handoff Sync:** Updated `docs/CONVERSATION_HISTORY.md` and sanitized `docs/history/conversation_log.json`, committed locally on `main`, and archived `Olivia Coffee Beans-handoff-011226-<HHMM>.zip`.
 
-## 0.4.2 (2026-12-01) — Product Copy & Packaging Asset Refresh + Handoff
-- **Catalog & Assets (data/products.js, ssets/):** Renamed flagship SKU starter-pack to **Olívia House Espresso** (Espresso da Casa Olívia in PT-BR), updated its short description and ev-1 quote, switched discovery-flight to ssets/product-discovery-flight.jpg, and refreshed 500g/1kg pouch .jpg assets across all 5 variable-size SKUs.
-- **Handoff Sync:** Updated docs/CONVERSATION_HISTORY.md and sanitized docs/history/conversation_log.json, committed locally on main, and archived Olivia Coffee Beans-handoff-011226-<HHMM>.zip.
+## `v0.4.3` (2026-12-02) — Primary 1 Featured/Shop Snapshot
+- Preserved reference snapshot in `versions/v0.4.3/` and Git tag `v0.4.3` prior to the `v0.5` editorial redesign (`#216756` Featured Roasts & Shop surfaces, clean `#view-shop` header, updated Olívia House Espresso copy and pouch photography).
+
+## `v0.5` & `v0.5.1` (2026-12-02) — Editorial Flagship + Kinetic Bento Redesign & Our Story Chapters
+- **Editorial Redesign (`v05-redesign.css`, `index.html`, `app.js`, `styles.css`, `m2-styles.css`, `data/i18n.js`):** Introduced the floating architectural pill header, Deep Forest (`#1E3526`) Editorial Flagship + Kinetic Bento homepage, rebuilt **Our Story (`#features`)** with an `#1E3526` masthead and alternating chapter spreads (`#E7DBCF` Chapter 01 *From Farm to Cup*, `#216756` Chapter 02 *Zero Waste Roasting*, `#FFF2E6` Chapter 03 *People Over Profit*), and logged the design review queue in `docs/V05_NOTES.md`.
+- **`v0.5.1` Homepage & Navbar Refinements:** Matched hero banner background to Featured Roasts (`#1E3526`), enlarged hero image and emphasized the core subtitle while removing the spinning badge, regional/packaging subtexts, and marquee carousel; removed category filter pills, card number pills, and flavor-note subtext in Featured Roasts; removed drop shadows in Brewing Social Equity; updated customer review typography for higher readability; and adjusted the OCB logo sizing inside the floating pill navbar.

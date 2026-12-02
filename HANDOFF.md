@@ -1,7 +1,7 @@
-# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.4.2`)
+# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.5.1`)
 
 - **Project:** Olívia's Coffee Beans E-Commerce Storefront
-- **Current Version:** `v0.4.2`
+- **Current Version:** `v0.5.1` (`v0.4.3` preserved in `versions/v0.4.3/` and Git tag `v0.4.3`)
 - **Branch / Origin:** `main` (`https://github.com/lucasigreja5/Olivia-Coffee-Beans.git`)
 - **Primary Figma Design:** [Olívia's Coffee Beans Ecom v1](https://www.figma.com/design/V78KcA8hZVRIvB6y1Hh7T4/Ol%C3%ADvia-s-Coffee-Beans-Ecom-v1) (`ProductCard`: `141:1687`, `LanguageToggle`: `485:1473`)
 - **Architecture:** Zero-build static storefront (`HTML5` + `CSS3` + vanilla ES6 `JavaScript`) configured for GitHub Pages deployment.
@@ -12,20 +12,22 @@
 
 | Path | Purpose |
 | :--- | :--- |
-| `index.html` | Multi-view SPA shell (`#view-home`, `#view-shop`, `#view-features`, `#view-cart`, `#view-confirmation`), `#product-modal`, `#quiz-modal`, `#cart-drawer`, and archived `TODO(v1.0)` sections |
-| `styles.css` | Core Figma Style Guides tokens (`:root`), responsive typography/grids, Featured Roasts, white section/view backgrounds (`#FFFFFF`), `1:1` Product Card & Review Card styling, modals, drawer, and footer |
-| `m2-styles.css` | Styles for Coffee Match Quiz, Brew Social Equity liquid-glass farm banner, Farm-to-Cup Origin Impact Tracker, and archived Case Study components |
-| `app.js` | Hash routing, state persistence (`localStorage` key `ocb_state_v1`), `EN` / `PT-BR` i18n renderer, 6-SKU catalog & filter/sort rendering, product configurator, cart drawer, promo logic, checkout, and customer review cards |
-| `m2-features.js` | Coffee Match Quiz (`#quiz-modal`), Origin & Impact Tracker (`#impact-tracker` slider + lot breakdown), and Case Study specimen hooks |
-| `data/products.js` | `window.OCB_CATALOG`: 6 Brazilian specialty coffee SKUs (`starter-pack`, `cerrado-gold`, `serra-verde`, `chapada-decaf`, `mantiqueira-bloom`, `discovery-flight`), bag/grind/cadence rules, customer reviews (`rev-1`..`rev-3` with portraits), plus archived FAQ & brewing guide data |
+| `index.html` | Multi-view SPA shell (`#view-home`, `#view-shop`, `#view-features`, `#view-cart`, `#view-confirmation`), floating pill header, `#product-modal`, `#quiz-modal`, story modals (`#impact-modal`, `#roasting-modal`, `#community-modal`), `#cart-drawer`, and archived `TODO(v1.0)` sections |
+| `styles.css` | Core Figma Style Guides tokens (`:root`), responsive typography/grids, base section/view layout, `1:1` Product Card & Review Card styling, modals, drawer, and footer |
+| `m2-styles.css` | Styles for Coffee Match Quiz, Brew Social Equity banner, Farm-to-Cup Origin Impact Tracker, Our Story category modals, and archived Case Study components |
+| `v05-redesign.css` | `v0.5` / `v0.5.1` Editorial Flagship + Kinetic Bento layer: floating architectural pill header, `#view-home` hero/bento/benefits/editorial reviews, `#view-shop` layout, `#view-features` alternating chapter spreads, and architectural footer |
+| `app.js` | Hash routing, state persistence (`localStorage` key `ocb_state_v1`), `EN` / `PT-BR` i18n renderer, 6-SKU catalog & rendering, product configurator, cart drawer, promo logic, checkout, reveal observer, and customer review cards |
+| `m2-features.js` | Coffee Match Quiz (`#quiz-modal`), Origin & Impact Tracker (`#impact-tracker` slider + lot breakdown), Our Story category modals, and Case Study specimen hooks |
+| `data/products.js` | `window.OCB_CATALOG`: 6 Brazilian specialty coffee SKUs (`starter-pack` / **Olívia House Espresso**, `cerrado-gold`, `serra-verde`, `chapada-decaf`, `mantiqueira-bloom`, `discovery-flight`), bag/grind/cadence rules, customer reviews (`rev-1`..`rev-3` with portraits), plus archived FAQ & brewing guide data |
 | `data/i18n.js` | `window.OCB_I18N` and `window.OCB_FORMAT_PRICE` (`en` USD `$` and `pt-BR` BRL `R$`) |
 | `data/m2-data.js` | `window.OCB_M2` deterministic quiz recommendations and 5-lot impact telemetry |
 | `qa-viewport.js` | Pre-`v1.0` floating `QA Full / Tablet (768px) / Mobile (402px)` preview toolbar (`TODO(v1.0)` removal) |
-| `assets/` | `57` images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, branded kraft coffee pouch photos including `500g`/`1kg` variants, roastery quiz banner, aerial solar farm hero, and 3 customer portrait `.jpg` files) |
-| `versions/` | Lean historical archives (`v0.1` through `v0.4.2` + `shared-legacy-assets/` & `README.md`) for reconstructing prior builds without duplicating `assets/` |
+| `assets/` | Images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, branded kraft coffee pouch photos including `500g`/`1kg` variants, roastery quiz banner, aerial solar farm hero, story photography, and 3 customer portrait `.jpg` files) |
+| `versions/` | Lean historical archives (`v0.1` through `v0.4.3` + `shared-legacy-assets/` & `README.md`) for reconstructing prior builds without duplicating `assets/` |
 | `.github/workflows/` | GitHub Pages CI/CD workflows (`static.yml`, `jekyll-gh-pages.yml`) |
 | `HANDOFF.md` | This cross-machine handoff guide |
-| `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v0.3`) |
+| `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v0.5.1`) |
+| `docs/V05_NOTES.md` | `v0.5` design review notes & section-by-section iteration queue |
 | `docs/WALKTHROUGH.md` | Sanitized milestone & verification walkthrough |
 | `docs/history/conversation_log.json` | Sanitized `USER_INPUT` / `PLANNER_RESPONSE` conversation transcript |
 | `skills/` *(ZIP bundle only)* | Custom Antigravity skills (`prepare-handoff/SKILL.md`) for restoration on the target machine |
@@ -37,10 +39,10 @@
 1. **Zero-Build Runtime:** No `package.json`, bundler, or compile step is required or desired; serve directly over any static HTTP server (`http://localhost:<port>/`). Always test via HTTP (not `file://`), using `Cache-Control: no-store` during QA.
 2. **Bilingual Parity (`EN` / `PT-BR`):** Every user-facing string must remain localized in both `en` (`$`) and `pt-BR` (`R$`) across `data/i18n.js`, `data/products.js`, and `data/m2-data.js`.
 3. **Cart Persistence:** Cart items, language preference, promo code, and checkout state persist in `localStorage` under `ocb_state_v1`.
-4. **Figma Visual Parity (`103:57` & `68:5`):**
+4. **Figma Visual Parity & `v0.5.1` Editorial Language (`103:57`, `68:5`, `v05-redesign.css`):**
    - Primary 1 (`#216756`), Primary 2 (`#1E3526`), Secondary 1 (`#E7DBCF`), Accent 1 (`#FEC51B`).
-   - Product Cards & Customer Review Cards share `#E7DBCF`, `8px` radius, `0 4px 4px rgba(0,0,0,0.25)` shadow, `#216756` ink, hover lift, and no internal divider lines.
-   - Page backgrounds on **Featured Roasts**, **Loved by Home Baristas**, and **Our Roasts & Flights (`#shop`)** use `#FFFFFF`.
+   - Floating architectural pill header (`rgba(30, 53, 38, 0.94)` with Accent 1 border) and `#1E3526` Deep Forest flagship surfaces across Hero, Featured Roasts, Shop (`#view-shop`), and Our Story (`#view-features`) masthead.
+   - Alternating Our Story (`#features`) chapter spreads: `#1E3526` Masthead → `#E7DBCF` Chapter 01 → `#216756` Chapter 02 → `#FFF2E6` Chapter 03.
 
 ---
 
