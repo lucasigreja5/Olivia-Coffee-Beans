@@ -3,7 +3,7 @@
 
   var STORAGE_KEY = 'ocb_state_v1';
   // TODO(v1.0): Decide whether to restore or permanently remove Beginner Brewing Guides, FAQ, and Case Study (re-add 'case-study' here if restoring)
-  var VALID_VIEWS = ['home', 'shop', 'features', 'cart', 'confirmation'];
+  var VALID_VIEWS = ['home', 'features', 'cart', 'confirmation'];
 
   var CATALOG = window.OCB_CATALOG || {};
   var I18N = window.OCB_I18N || {};
@@ -139,13 +139,12 @@
   var cardNumberInput = document.getElementById('field-card-number');
   var expiryInput = document.getElementById('field-expiry');
   var cvcInput = document.getElementById('field-cvc');
-  var compostCardInput = document.getElementById('field-compost-card');
   var cvcInfoBtn = document.getElementById('cvc-info-btn');
   var cvcTooltip = document.getElementById('cvc-tooltip');
 
-  // Animation & Confirmation DOM
-  var purchaseAnimation = document.getElementById('purchase-animation');
-  var packStage = document.getElementById('pack-stage');
+  // Confirmation Modal DOM
+  var confirmModal = document.getElementById('view-confirmation');
+  var confirmCloseBtn = document.getElementById('confirmation-close-btn');
   var confirmOrderId = document.getElementById('confirm-order-id');
   var confirmOrderSummary = document.getElementById('confirm-order-summary');
   var confirmImpactNote = document.getElementById('confirm-impact-note');
@@ -513,53 +512,73 @@
   // --------------------------------------------------------------------------
   function getHashView() {
     var raw = window.location.hash.replace(/^#/, '').toLowerCase();
+    if (raw === 'shop' || raw === 'roasts' || raw === 'featured-roasts') return 'roasts';
     return VALID_VIEWS.indexOf(raw) !== -1 ? raw : 'home';
   }
 
   function setView(viewName, updateHash) {
-    if (VALID_VIEWS.indexOf(viewName) === -1) {
+    var scrollToRoasts = (viewName === 'roasts' || viewName === 'shop' || viewName === 'featured-roasts');
+    if (scrollToRoasts) {
+      viewName = 'home';
+    } else if (VALID_VIEWS.indexOf(viewName) === -1) {
       viewName = 'home';
     }
 
-    if (viewName === 'cart') {
+    var isConfirmPopup = viewName === 'confirmation';
+    var baseView = isConfirmPopup ? 'cart' : viewName;
+
+    if (baseView === 'cart') {
       ensureCheckoutSeedIfNeeded();
     }
 
-    state.view = viewName;
-    document.body.dataset.view = viewName;
+    state.view = baseView;
+    document.body.dataset.view = baseView;
 
     views.forEach(function (section) {
-      var match = section.dataset.view === viewName;
+      var match = section.dataset.view === baseView;
       section.classList.toggle('is-active', match);
       section.hidden = !match;
     });
 
     document.querySelectorAll('[data-nav]').forEach(function (link) {
       if (link.classList.contains('nav-link') || link.classList.contains('drawer-link')) {
-        link.classList.toggle('is-active', link.dataset.nav === viewName);
+        var isActive = scrollToRoasts
+          ? link.dataset.nav === 'roasts'
+          : (link.dataset.nav === baseView);
+        link.classList.toggle('is-active', isActive);
       }
     });
 
     if (updateHash) {
-      var nextHash = '#' + viewName;
+      var nextHash = scrollToRoasts ? '#featured-roasts' : ('#' + viewName);
       if (window.location.hash !== nextHash) {
         window.location.hash = nextHash;
       }
     }
 
-    if (viewName === 'cart') {
+    if (baseView === 'cart') {
       renderCheckoutItems();
-    } else if (viewName === 'confirmation') {
-      renderConfirmationReceipt();
-    } else if (viewName === 'shop') {
-      renderShopGrid();
-    } else if (viewName === 'home' || viewName === 'features') {
+    } else if (baseView === 'home' || baseView === 'features') {
       initDtcRevealObserver();
     }
 
     closeMobileDrawer();
     closeCartDrawer();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (isConfirmPopup) {
+      openConfirmationModal(false);
+    } else if (scrollToRoasts) {
+      closeConfirmationModal(false);
+      var roastsEl = document.getElementById('featured-roasts');
+      if (roastsEl) {
+        requestAnimationFrame(function () {
+          roastsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    } else {
+      closeConfirmationModal(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }
 
   window.addEventListener('hashchange', function () {
@@ -788,20 +807,21 @@
 
   function syncBenefitsPillar(index) {
     var idx = Number(index);
-    if (isNaN(idx) || idx < 0 || idx > 2) idx = 0;
+    if (isNaN(idx) || idx < -1 || idx > 2) idx = 0;
     state.activePillarIndex = idx;
 
     if (benefitsAccordion) {
       benefitsAccordion.querySelectorAll('.benefit-item[data-pillar]').forEach(function (item) {
-        var active = Number(item.dataset.pillar) === idx;
+        var active = idx !== -1 && Number(item.dataset.pillar) === idx;
         item.classList.toggle('is-active', active);
         item.setAttribute('aria-expanded', String(active));
       });
     }
 
     if (benefitsLiveStat) {
+      var statIdx = idx === -1 ? 0 : idx;
       var fallbackStats = ['35–42% ABOVE FAIR TRADE', '100% SOLAR ROASTED', '5% RURAL COMMUNITY FUND'];
-      benefitsLiveStat.textContent = t('valueProps.stat' + (idx + 1), fallbackStats[idx]);
+      benefitsLiveStat.textContent = t('valueProps.stat' + (statIdx + 1), fallbackStats[statIdx]);
     }
   }
 
@@ -809,7 +829,9 @@
     benefitsAccordion.addEventListener('click', function (e) {
       var item = e.target.closest('.benefit-item[data-pillar]');
       if (!item) return;
-      syncBenefitsPillar(Number(item.dataset.pillar));
+      var clickedIdx = Number(item.dataset.pillar);
+      var nextIdx = (state.activePillarIndex === clickedIdx && item.classList.contains('is-active')) ? -1 : clickedIdx;
+      syncBenefitsPillar(nextIdx);
     });
   }
 
@@ -999,15 +1021,16 @@
     } else {
       shopGrid.hidden = false;
       if (shopEmpty) shopEmpty.hidden = true;
+      var shopOpts = { showNumbers: false, showNotes: false };
       if (state.shopCategory === 'all' && items.length > 1) {
         shopGrid.classList.remove('is-filtered');
-        shopGrid.innerHTML = buildEditorialFlagshipHtml(items[0]) + items.slice(1).map(function (p, i) {
-          return buildEditorialCardHtml(p, i + 2);
+        shopGrid.innerHTML = buildEditorialFlagshipHtml(items[0], shopOpts) + items.slice(1).map(function (p, i) {
+          return buildEditorialCardHtml(p, i + 2, shopOpts);
         }).join('');
       } else {
         shopGrid.classList.add('is-filtered');
         shopGrid.innerHTML = items.map(function (p, i) {
-          return buildEditorialCardHtml(p, i + 1);
+          return buildEditorialCardHtml(p, i + 1, shopOpts);
         }).join('');
       }
     }
@@ -1599,9 +1622,12 @@
     if (actionTrigger) {
       var action = actionTrigger.dataset.action;
       if (action === 'buy-now') {
-        setView('shop', true);
+        setView('roasts', true);
       } else if (action === 'return-home') {
+        closeConfirmationModal(false);
         setView('home', true);
+      } else if (action === 'close-confirmation') {
+        closeConfirmationModal(true);
       } else if (action === 'open-cart-drawer') {
         openCartDrawer();
       } else if (action === 'close-cart-drawer') {
@@ -1860,7 +1886,7 @@
     return {
       orderId: '#OCB-' + randomDigits,
       createdAt: new Date().toISOString(),
-      compostCard: Boolean(compostCardInput && compostCardInput.checked),
+      compostCard: false,
       items: itemsSnapshot,
       totals: {
         subtotalUsd: totals.subtotalUsd,
@@ -1949,49 +1975,30 @@
       ' (' + Number(order.co2OffsetKg || 1.4).toFixed(1) + ' kg CO₂e)';
   }
 
-  function runPurchaseAnimation() {
-    state.isSubmitting = true;
-    purchaseBtn.textContent = t('checkout.processingBtn', 'PACKING YOUR ORDER...');
-
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      state.isSubmitting = false;
-      purchaseBtn.textContent = t('checkout.purchaseBtn', 'PURCHASE');
-      setView('confirmation', true);
-      return;
+  function openConfirmationModal(updateHash) {
+    renderConfirmationReceipt();
+    if (!confirmModal) return;
+    confirmModal.hidden = false;
+    confirmModal.setAttribute('aria-hidden', 'false');
+    confirmModal.classList.add('is-open');
+    if (updateHash && window.location.hash !== '#confirmation') {
+      window.location.hash = '#confirmation';
     }
+    if (confirmCloseBtn) {
+      requestAnimationFrame(function () {
+        confirmCloseBtn.focus();
+      });
+    }
+  }
 
-    packStage.className = 'pack-stage';
-    purchaseAnimation.hidden = false;
-    purchaseAnimation.setAttribute('aria-hidden', 'false');
-
-    requestAnimationFrame(function () {
-      packStage.classList.add('is-step-1');
-    });
-
-    setTimeout(function () {
-      packStage.classList.remove('is-step-1');
-      packStage.classList.add('is-step-2');
-    }, 360);
-
-    setTimeout(function () {
-      packStage.classList.remove('is-step-2');
-      packStage.classList.add('is-step-3');
-    }, 900);
-
-    setTimeout(function () {
-      packStage.classList.remove('is-step-3');
-      packStage.classList.add('is-step-4');
-    }, 1500);
-
-    setTimeout(function () {
-      purchaseAnimation.hidden = true;
-      purchaseAnimation.setAttribute('aria-hidden', 'true');
-      packStage.className = 'pack-stage';
-      state.isSubmitting = false;
-      purchaseBtn.textContent = t('checkout.purchaseBtn', 'PURCHASE');
-      setView('confirmation', true);
-    }, 2080);
+  function closeConfirmationModal(updateHashToCart) {
+    if (!confirmModal) return;
+    confirmModal.classList.remove('is-open');
+    confirmModal.hidden = true;
+    confirmModal.setAttribute('aria-hidden', 'true');
+    if (updateHashToCart && window.location.hash === '#confirmation') {
+      window.location.hash = '#cart';
+    }
   }
 
   checkoutForm.addEventListener('submit', function (event) {
@@ -2024,7 +2031,7 @@
       f.classList.remove('is-valid', 'is-error');
     });
 
-    runPurchaseAnimation();
+    openConfirmationModal(true);
   });
 
   // --------------------------------------------------------------------------
@@ -2056,6 +2063,7 @@
   // --------------------------------------------------------------------------
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
+      if (confirmModal && !confirmModal.hidden) closeConfirmationModal(true);
       if (!productModal.hidden) closeProductModal();
       if (!cartDrawer.hidden) closeCartDrawer();
       if (mobileDrawer.classList.contains('is-open')) closeMobileDrawer();

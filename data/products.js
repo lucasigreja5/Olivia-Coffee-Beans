@@ -355,6 +355,65 @@
         wagePremiumPct: 38,
         co2OffsetKg: 1.8
       }
+    },
+    {
+      id: 'pourover-flight',
+      sku: 'OCB-BND-007',
+      name: {
+        en: 'Brazilian Pour-Over Flight (3x150g)',
+        'pt-BR': 'Kit Degustação Filtro Brasileiro (3x150g)'
+      },
+      origin: {
+        en: 'Single-Origin Filter Collection',
+        'pt-BR': 'Coleção Coados de Origem Única'
+      },
+      category: 'bundle',
+      featured: false,
+      fixedSize: true,
+      oneTimeOnly: true,
+      defaultSize: '450g',
+      fixedSizeLabel: {
+        en: '3 x 150g (450g Set)',
+        'pt-BR': '3 x 150g (Kit 450g)'
+      },
+      image: 'assets/product-pourover-flight.jpg',
+      isKraftOverlay: false,
+      priceUsd: 38.00,
+      priceBrl: 189.00,
+      roastType: 'light-medium',
+      roastLevel: 2,
+      roastLabel: {
+        en: 'Light-Medium',
+        'pt-BR': 'Clara-Média'
+      },
+      altitude: '1,240–1,450m',
+      process: {
+        en: 'Washed, Honey & Natural Anaerobic',
+        'pt-BR': 'Lavado, Honey & Natural Anaeróbico'
+      },
+      tastingNotes: {
+        en: ['Jasmine Floral', 'Golden Honey', 'Bright Mandarin'],
+        'pt-BR': ['Flor de Jasmim', 'Mel Dourado', 'Tangerina Vibrante']
+      },
+      badge: {
+        en: 'Filter Flight',
+        'pt-BR': 'Kit Coado'
+      },
+      shortDescription: {
+        en: 'Three vibrant 150g single-origin micro-lots curated specifically for V60, Chemex, and filter brewers.',
+        'pt-BR': 'Três microlotes vibrantes de 150g selecionados especialmente para V60, Chemex e métodos filtrados.'
+      },
+      description: {
+        en: 'Experience Brazil’s brightest high-altitude filter coffees side by side. Combines Mantiqueira Morning Bloom, Serra Verde Single-Origin, and Chapada Honey Decaf in 100% plastic-free compostable packaging.',
+        'pt-BR': 'Descubra os cafés filtrados de alta altitude mais brilhantes do Brasil lado a lado. Combina Florada da Mantiqueira, Serra Verde Origem Única e Mel da Chapada em embalagem kraft sem plástico.'
+      },
+      lotMetadata: {
+        farm: 'Serra da Mantiqueira & Sul de Minas Collectives',
+        harvestDate: '2026-08',
+        roastDate: '2026-11-24',
+        wagePremiumPct: 42,
+        co2OffsetKg: 1.7
+      }
     }
   ];
 

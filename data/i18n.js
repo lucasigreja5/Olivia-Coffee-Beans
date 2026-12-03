@@ -89,7 +89,7 @@
       },
       featured: {
         eyebrow: 'SMALL-BATCH BRAZILIAN SPECIALTY',
-        title: 'FEATURED ROASTS',
+        title: 'Our Roasts & Flights',
         subtitle: 'Solar-roasted to order from family farms in Minas Gerais and Bahia. Configure grind, bag size, or a 15% off subscription.',
         configureBtn: 'CONFIGURE & ADD',
         quickAddBtn: 'QUICK ADD',
@@ -141,7 +141,7 @@
         exploreHeading: 'Explore',
         commitmentsHeading: 'Commitments',
         promoHint: 'Welcome codes: OLIVIA15 / BEMVINDO15 (15% off) or FREESHIP',
-        version: 'Olívia Coffee Beans v0.5.1',
+        version: 'Olívia Coffee Beans v0.5.3',
         copyright: '© 2026 Olívia Coffee Beans. All rights reserved.',
         demoNote: 'Interactive storefront experience — no real charges are processed.'
       },
@@ -474,7 +474,7 @@
       },
       featured: {
         eyebrow: 'ESPECIAIS BRASILEIROS EM PEQUENOS LOTES',
-        title: 'TORRAS EM DESTAQUE',
+        title: 'Nossas Torras & Kits',
         subtitle: 'Torrados sob demanda com energia solar direto de fazendas familiares em Minas Gerais e na Bahia. Escolha moagem, peso ou assinatura com 15% OFF.',
         configureBtn: 'CONFIGURAR E ADICIONAR',
         quickAddBtn: 'ADICIONAR',
@@ -526,7 +526,7 @@
         exploreHeading: 'Explorar',
         commitmentsHeading: 'Compromissos',
         promoHint: 'Cupons de boas-vindas: BEMVINDO15 / OLIVIA15 (15% OFF) ou FREESHIP',
-        version: 'Olívia Coffee Beans v0.5.1',
+        version: 'Olívia Coffee Beans v0.5.3',
         copyright: '© 2026 Olívia Coffee Beans. Todos os direitos reservados.',
         demoNote: 'Loja interativa de demonstração — nenhuma cobrança real é efetuada.'
       },
