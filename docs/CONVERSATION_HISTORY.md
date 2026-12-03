@@ -1,6 +1,6 @@
 # Conversation & Release History — Olívia's Coffee Beans
 
-Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.3`.
+Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.5.6`.
 
 ---
 
@@ -71,3 +71,23 @@ Chronological summary of design alignment, feature milestones, generated media a
 - **Editorial Redesign (`v05-redesign.css`, `index.html`, `app.js`, `styles.css`, `m2-styles.css`, `data/i18n.js`):** Introduced the floating architectural pill header, Deep Forest (`#1E3526`) Editorial Flagship + Kinetic Bento homepage, rebuilt **Our Story (`#features`)** with an `#1E3526` masthead and alternating chapter spreads (`#E7DBCF` Chapter 01 *From Farm to Cup*, `#216756` Chapter 02 *Zero Waste Roasting*, `#FFF2E6` Chapter 03 *People Over Profit*), and logged the design review queue in `docs/V05_NOTES.md`.
 - **`v0.5.1` Homepage & Navbar Refinements:** Matched hero banner background to Featured Roasts (`#1E3526`), enlarged hero image and emphasized the core subtitle while removing the spinning badge, regional/packaging subtexts, and marquee carousel; removed category filter pills, card number pills, and flavor-note subtext in Featured Roasts; removed drop shadows in Brewing Social Equity; updated customer review typography for higher readability; and adjusted the OCB logo sizing inside the floating pill navbar.
 - **`v0.5.1` Full-Bleed Hero Banner & Framing Update (2026-12-02):** Replaced the cutout hero stage in `index.html` and `v05-redesign.css` with an edge-to-edge `.hero-bg-bleed` photograph (`assets/Gemini_Generated_Image_24vxko24vxko24vx.jpg`, `2624×1632`; after generating intermediate `assets/hero-banner-fullbleed.jpg` and `assets/hero-banner-mobile.jpg`), layered directional `.hero-bg-scrim` gradients blending seamlessly into `#1E3526`, split `<h1 id="hero-heading">` to the upper band with `.hero-copy-col` anchored in the lower foliage zone, and verified Desktop (`1440×900` EN & PT-BR), Tablet (`768×1024`), and Mobile (`402×874`) in headless Chromium (`0` overflow, `0` broken images, `0` console errors).
+
+## `v0.5.2` (2026-12-03) — Un-Masked Hero, Liquid-Glass Language & Quiz Redesign
+- **Natural Hero & Shop Alignment:** Removed `.hero-bg-scrim` for un-tinted hero photography, aligned `#view-shop` cards with Featured Roasts (`showNumbers: false`, `showNotes: false`, filter pills removed), and redesigned `#home-quiz-banner` and `#quiz-modal` to match the `v0.5` editorial aesthetic.
+- **Site-Wide Design Unification:** Unified overlays, navigation, language toggle, mobile menu drawer (`assets/logo-cream.svg`), cart drawer, and multicolor-shadow pill buttons around the hero's liquid-glass system; fixed mobile horizontal clipping on `.benefits-panoramic` and accessibility focus/hierarchy issues across desktop, tablet, and mobile.
+
+## `v0.5.3` (2026-12-03) — 7th SKU, Textured Backdrop & Checkout / Confirmation Popup
+- **7th SKU & Studio Assets (`data/products.js`, `assets/`):** Added **Brazilian Pour-Over Flight (`3x150g`)** (`pourover-flight` / `OCB-BND-007`, `assets/product-pourover-flight.jpg`), created `assets/roasts-bg-texture.jpg` blended over `#1E3526`, updated `product-starter-pack*.jpg` (`250g`/`500g`/`1kg`) sleeves with the Olívia Coffee Beans logo, removed rounded corners on the Hero → Featured Roasts seam, and squared drawer corners.
+- **Checkout & Confirmation Modal (`#view-cart`, `#view-confirmation`):** Restyled `#view-cart` with liquid-glass panels over `#1E3526` + texture, aligned Card Valid Date (`#field-expiry`) and CVC (`#field-cvc`), removed `#field-compost-card` and the post-checkout packing animation, and converted `#view-confirmation` into a modal dialog over `#view-cart`.
+
+## `v0.5.4` (2026-12-03) — Brewing Social Equity & 3-Card Our Story Grid
+- Updated **Brewing Social Equity** and **Our Story** (`#view-features`) with golden-hour photography (`assets/story-farm-v2.jpg`, `assets/story-zerowaste-v2.jpg`, `assets/story-farmer-v2.jpg`, `assets/story-roasting.jpg`) and rebuilt **From Farm to Cup**, **Zero Waste Roasting**, and **People Over Profit** into a unified 3-card liquid-glass grid.
+
+## `v0.5.5` (2026-12-03, commit `b2189b2`) — Roasts Nav Scroll & Kraft Brewing Social Equity
+- **Home Roasts Scroll:** Removed the redundant `#view-shop` page, pointed **Roasts** navigation to scroll directly to `#featured-roasts` (retitled **Our Roasts & Flights**), and removed **Learn More About Our Roasts**.
+- **Kraft Brewing Social Equity & Our Story Masthead:** Restored `#E7DBCF` kraft-tan background on `.benefits-section` with full-bleed solar farm photography (`assets/benefits-farm-aerial.jpg`), fixed accordion close/toggle behavior in `app.js`, aligned the Our Story masthead and 3 commitment banners, and replaced the green beans backdrop on Our Story with section colors.
+
+## `v0.5.6` (2026-12-03) — Responsive Adaptability & Wider `4:3` Product Media
+- **Wider `4:3` Product Photography & Framing (`assets/`, `v05-redesign.css`):** Regenerated wider `4:3` seamless cream-tan (`#F4EADB`) studio backgrounds across 9 product images (`product-starter-pack*.jpg`, `product-cerrado-gold.png`, `product-serra-verde.png`, `product-chapada-decaf.png`, `product-mantiqueira-bloom.jpg`, `product-discovery-flight.jpg`, `product-pourover-flight.jpg`) with `object-fit: cover` edge-to-edge card/modal framing.
+- **Mobile & Tablet (`< 1024px`) Polish (`index.html`, `v05-redesign.css`):** Compacted `.hero-copy-col` with side-by-side hero buttons, added `38×38px` close-icon clearance and `4:3` readable image sizing across all popups, reordered `.story-masthead` so `BREWING SOCIAL EQUITY` appears above the hero photo followed by copy and commitments, and removed `↓` arrows inside `.commitment-btn`.
+

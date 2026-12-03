@@ -4206,3 +4206,235 @@ body[data-view="cart"] {
     aspect-ratio: auto;
   }
 }
+
+/* ==========================================================================
+   19. v0.5.6 RESPONSIVE ADAPTABILITY (HERO, POPUPS, PRODUCT MEDIA, OUR STORY)
+   ========================================================================== */
+
+/* Product Card & Modal Media: Seamless Edge-to-Edge Studio Framing */
+.editorial-flagship-media,
+.editorial-card-media,
+#product-modal .pm-image-frame,
+#quiz-modal .quiz-result-media {
+  padding: 0;
+  overflow: hidden;
+  background: #F4EADB;
+}
+
+.editorial-flagship-media {
+  min-height: 260px;
+}
+
+.editorial-card-media {
+  aspect-ratio: 4 / 3;
+}
+
+#product-modal .pm-image-frame,
+#quiz-modal .quiz-result-media {
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+}
+
+.editorial-flagship-img,
+.editorial-card-img,
+#product-modal .pm-image-frame img,
+#quiz-modal .quiz-result-media img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+}
+
+@media (max-width: 1023px) {
+  /* 1. Hero Banner: Compact Liquid-Glass Box + Side-by-Side Buttons */
+  .view--home .home-hero-band {
+    min-height: clamp(600px, 86svh, 780px);
+    padding: calc(var(--header-height-mobile) + 28px) 16px 28px;
+  }
+
+  .view--home .hero-title {
+    font-size: clamp(40px, 10.6vw, 66px);
+  }
+
+  .hero-copy-col {
+    padding: 16px 16px;
+    gap: 12px;
+    border-radius: 24px;
+  }
+
+  .view--home .hero-subtitle {
+    font-size: clamp(13.5px, 3.4vw, 16px);
+    line-height: 1.4;
+  }
+
+  .view--home .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .view--home .btn--hero {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    justify-content: center;
+  }
+
+  /* 2. All Popups: Safe Close-Icon Clearance, Compact Height & Buttons */
+  #quiz-modal .quiz-modal-dialog,
+  #product-modal .product-modal-dialog,
+  .impact-modal .impact-modal-dialog,
+  #view-confirmation .confirmation-modal-dialog {
+    max-height: calc(100svh - 28px);
+    overflow-y: auto;
+  }
+
+  .quiz-close-btn,
+  #product-modal .pm-close-btn,
+  .impact-modal .impact-close-btn,
+  .confirmation-close-btn {
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  #product-modal .product-modal-dialog {
+    padding: 58px 18px 22px;
+  }
+
+  #product-modal .pm-image-frame,
+  #quiz-modal .quiz-result-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: none;
+    padding: 0;
+  }
+
+  #product-modal .pm-image-frame img,
+  #quiz-modal .quiz-result-media img {
+    max-height: none;
+    object-fit: cover;
+  }
+
+  #product-modal .pm-title {
+    font-size: clamp(22px, 5vw, 28px);
+  }
+
+  #product-modal .pm-add-btn {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+
+  #quiz-modal .quiz-modal-dialog,
+  .impact-modal .impact-modal-dialog {
+    padding: 22px 18px;
+  }
+
+  #quiz-modal .quiz-modal-header,
+  .impact-modal .impact-modal-header {
+    padding-right: 46px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  #quiz-modal .quiz-modal-title,
+  .impact-modal .impact-modal-title {
+    font-size: clamp(20px, 5vw, 28px);
+  }
+
+  #quiz-modal .quiz-option-btn {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  #quiz-modal .quiz-nav-btn,
+  .impact-modal .btn {
+    height: 42px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .view--confirmation .confirmation-card {
+    padding: 52px 20px 26px;
+  }
+
+  .view--confirmation .confirm-receipt {
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .view--confirmation .confirmation-invite {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .view--confirmation .share-feedback {
+    margin: 4px 0 12px;
+  }
+
+  .view--confirmation .btn--return-home {
+    height: 44px;
+    padding: 0 26px;
+    font-size: 14px;
+  }
+
+  /* 3. Our Story Masthead: BREWING SOCIAL EQUITY > Hero Image > Copy Box > Commitments */
+  .view--features .story-masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .view--features .story-masthead-left {
+    display: contents;
+  }
+
+  .view--features .story-heading--hero {
+    order: 1;
+    margin: 0;
+  }
+
+  .view--features .story-masthead-photo {
+    order: 2;
+    margin: 0;
+    border-radius: 24px;
+    aspect-ratio: 16 / 10;
+    min-height: 230px;
+  }
+
+  .view--features .story-masthead-copy {
+    order: 3;
+    padding: 22px 20px;
+  }
+
+  .view--features .commitments-row {
+    order: 4;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero-copy-col {
+    max-width: 480px;
+    padding: 20px 22px;
+  }
+
+  .view--home .hero-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+  }
+
+  .view--home .btn--hero {
+    height: 48px;
+    padding: 0 22px;
+    font-size: 14px;
+  }
+}
