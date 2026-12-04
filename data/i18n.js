@@ -93,7 +93,8 @@
         subtitle: 'Solar-roasted to order from family farms in Minas Gerais and Bahia. Configure grind, bag size, or a 15% off subscription.',
         configureBtn: 'CONFIGURE & ADD',
         quickAddBtn: 'QUICK ADD',
-        viewAllBtn: 'LEARN MORE ABOUT OUR ROASTS'
+        viewAllBtn: 'LEARN MORE ABOUT OUR ROASTS',
+        topSellerBadge: 'Top Seller'
       },
       valueProps: {
         eyebrow: 'WHY OLÍVIA',
@@ -128,7 +129,8 @@
         title: 'LOVED BY HOME BARISTAS',
         subtitle: 'Real notes from subscribers brewing Olívia across Brazil and the US.',
         verifiedBadge: 'Verified Buyer',
-        ratingAria: '5 out of 5 stars'
+        ratingAria: '5 out of 5 stars',
+        buyRoastBtn: 'BUY THIS ROAST'
       },
       faq: {
         eyebrow: 'GOOD TO KNOW',
@@ -478,7 +480,8 @@
         subtitle: 'Torrados sob demanda com energia solar direto de fazendas familiares em Minas Gerais e na Bahia. Escolha moagem, peso ou assinatura com 15% OFF.',
         configureBtn: 'CONFIGURAR E ADICIONAR',
         quickAddBtn: 'ADICIONAR',
-        viewAllBtn: 'SAIBA MAIS SOBRE NOSSOS CAFÉS'
+        viewAllBtn: 'SAIBA MAIS SOBRE NOSSOS CAFÉS',
+        topSellerBadge: 'Mais Vendido'
       },
       valueProps: {
         eyebrow: 'POR QUE A OLÍVIA',
@@ -513,7 +516,8 @@
         title: 'APROVADO POR BARISTAS CASEIROS',
         subtitle: 'Relatos reais de assinantes preparando Olívia no Brasil e no exterior.',
         verifiedBadge: 'Compra Verificada',
-        ratingAria: '5 de 5 estrelas'
+        ratingAria: '5 de 5 estrelas',
+        buyRoastBtn: 'COMPRAR ESTA TORRA'
       },
       faq: {
         eyebrow: 'DÚVIDAS FREQUENTES',

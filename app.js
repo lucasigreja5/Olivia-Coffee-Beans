@@ -22,7 +22,7 @@
     shopCategory: 'all',
     shopSort: 'featured',
     homeFilter: 'all',
-    activePillarIndex: 0,
+    activePillarIndex: -1,
     activeReviewIndex: 0,
     activeBrewId: 'espresso',
     userEmptiedCart: false,
@@ -734,7 +734,8 @@
           '<img class="editorial-flagship-img" src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(name) + '" loading="lazy">' +
         '</div>' +
         '<div class="editorial-flagship-body">' +
-          '<div class="editorial-flagship-meta">' + escapeHtml(origin) + ' · ' + escapeHtml(p.altitude || '') + '</div>' +
+          '<span class="editorial-top-seller-pill">' + escapeHtml(t('featured.topSellerBadge', 'Top Seller')) + '</span>' +
+          '<div class="editorial-flagship-meta">' + escapeHtml(origin) + '</div>' +
           '<h3 class="editorial-flagship-title">' + escapeHtml(name) + '</h3>' +
           notesHtml +
           '<p class="editorial-flagship-desc">' + escapeHtml(shortDesc) + '</p>' +
@@ -933,16 +934,20 @@
     reviewsGrid.innerHTML =
       '<div class="review-stage" role="tabpanel">' +
         '<div class="review-stage-top">' +
-          '<span class="review-stage-quote-mark" aria-hidden="true">“</span>' +
           '<div class="review-stage-rating" aria-label="' + escapeHtml(ratingAria) + '">' +
             starsHtml +
             '<span class="review-stage-score">' + escapeHtml(Number(active.rating || 5).toFixed(1)) + '</span>' +
           '</div>' +
         '</div>' +
-        '<blockquote class="review-stage-quote">“' + escapeHtml(pickLoc(active.quote)) + '”</blockquote>' +
-        '<div class="review-stage-attribution">' +
-          '<strong>' + escapeHtml(active.author) + '</strong>' +
-          '<span> · ' + escapeHtml(active.location) + ' · ' + escapeHtml(pickLoc(active.productName)) + '</span>' +
+        '<blockquote class="review-stage-quote">' + escapeHtml(pickLoc(active.quote)) + '</blockquote>' +
+        '<div class="review-stage-meta-row">' +
+          '<div class="review-stage-attribution">' +
+            '<strong>' + escapeHtml(active.author) + '</strong>' +
+            '<span> · ' + escapeHtml(active.location) + ' · ' + escapeHtml(pickLoc(active.productName)) + '</span>' +
+          '</div>' +
+          (active.productId
+            ? '<button type="button" class="btn btn--accent review-buy-btn" data-open-product="' + escapeHtml(active.productId) + '">' + escapeHtml(t('reviews.buyRoastBtn', 'BUY THIS ROAST')) + ' →</button>'
+            : '') +
         '</div>' +
         '<div class="review-switcher" role="tablist" aria-label="Customer testimonials">' +
           tabsHtml +
