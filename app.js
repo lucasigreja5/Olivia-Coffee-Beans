@@ -148,8 +148,6 @@
   var confirmOrderId = document.getElementById('confirm-order-id');
   var confirmOrderSummary = document.getElementById('confirm-order-summary');
   var confirmImpactNote = document.getElementById('confirm-impact-note');
-  var socialShareBtn = document.getElementById('social-share-btn');
-  var shareFeedback = document.getElementById('share-feedback');
 
   // --------------------------------------------------------------------------
   // Helpers & Catalog Lookups
@@ -165,6 +163,65 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function setOdometerValue(el, valueStr) {
+    if (!el) return;
+    var str = String(valueStr == null ? '0' : valueStr);
+    if (!/[0-9]/.test(str)) {
+      delete el.dataset.odoShape;
+      el.classList.remove('ocb-odo');
+      el.removeAttribute('aria-label');
+      el.textContent = str;
+      return;
+    }
+
+    el.classList.add('ocb-odo');
+    el.setAttribute('aria-label', str);
+
+    var chars = str.split('');
+    var existingShape = el.dataset.odoShape || '';
+    var nextShape = chars.map(function (c) { return /[0-9]/.test(c) ? 'd' : c; }).join('');
+
+    if (existingShape !== nextShape) {
+      el.dataset.odoShape = nextShape;
+      el.innerHTML = chars.map(function (c, idx) {
+        if (!/[0-9]/.test(c)) {
+          return '<span class="ocb-odo-static">' + escapeHtml(c) + '</span>';
+        }
+        return (
+          '<span class="ocb-odo-digit">' +
+            '<span class="ocb-odo-track" style="transition-delay:' + (idx * 38) + 'ms; transform:translateY(0%)">' +
+              '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>' +
+              '<span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>' +
+            '</span>' +
+          '</span>'
+        );
+      }).join('');
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var tracks = el.querySelectorAll('.ocb-odo-track');
+          var tIdx = 0;
+          chars.forEach(function (c) {
+            if (/[0-9]/.test(c) && tracks[tIdx]) {
+              tracks[tIdx].style.transform = 'translateY(-' + (parseInt(c, 10) * 10) + '%)';
+              tIdx += 1;
+            }
+          });
+        });
+      });
+      return;
+    }
+
+    var tracks = el.querySelectorAll('.ocb-odo-track');
+    var tIdx = 0;
+    chars.forEach(function (c) {
+      if (/[0-9]/.test(c) && tracks[tIdx]) {
+        tracks[tIdx].style.transform = 'translateY(-' + (parseInt(c, 10) * 10) + '%)';
+        tIdx += 1;
+      }
+    });
   }
 
   function getAuthorInitials(name) {
@@ -654,6 +711,10 @@
     state.modal.cadenceId = 'one-time';
     state.modal.recurringMonths = 1;
     state.modal.qty = 1;
+    if (pmImage) {
+      pmImage.dataset.currentSrc = '';
+      pmImage.classList.remove('is-img-swapping');
+    }
 
     renderProductModal();
     productModal.hidden = false;
@@ -803,6 +864,9 @@
         return buildEditorialCardHtml(p, i + 1, featuredOpts);
       }).join('');
     }
+    featuredGrid.querySelectorAll('.editorial-flagship-price, .editorial-card-price').forEach(function (priceEl) {
+      setOdometerValue(priceEl, priceEl.textContent.trim());
+    });
     initDtcRevealObserver();
   }
 
@@ -1084,7 +1148,14 @@
     if (!p) return;
 
     var name = pickLoc(p.name);
-    pmImage.src = getProductImage(p, state.modal.sizeId);
+    var nextSrc = getProductImage(p, state.modal.sizeId);
+    if (pmImage.dataset.currentSrc && pmImage.dataset.currentSrc !== nextSrc) {
+      pmImage.classList.remove('is-img-swapping');
+      void pmImage.offsetWidth;
+      pmImage.classList.add('is-img-swapping');
+    }
+    pmImage.src = nextSrc;
+    pmImage.dataset.currentSrc = nextSrc;
     pmImage.alt = name;
     pmKraftLogo.hidden = !p.isKraftOverlay;
 
@@ -1114,9 +1185,24 @@
       if (pmSizeSliderWrap) pmSizeSliderWrap.hidden = false;
       if (pmSizeBadge && activeSize) pmSizeBadge.textContent = pickLoc(activeSize.label);
       if (pmSizeSlider) {
+        if (pmSizeSliderWrap && !pmSizeSliderWrap.querySelector('.pm-slider-stage')) {
+          var sliderStage = document.createElement('div');
+          sliderStage.className = 'pm-slider-stage';
+          sliderStage.innerHTML =
+            '<div class="pm-slider-track" aria-hidden="true"><div class="pm-slider-fill"></div></div>' +
+            '<div class="pm-slider-thumb-vis" aria-hidden="true"></div>';
+          pmSizeSliderWrap.insertBefore(sliderStage, pmSizeSlider);
+          sliderStage.insertBefore(pmSizeSlider, sliderStage.querySelector('.pm-slider-thumb-vis'));
+        }
         pmSizeSlider.max = String(Math.max(0, sizesList.length - 1));
         pmSizeSlider.value = String(activeSizeIdx);
         pmSizeSlider.style.setProperty('--slider-pct', pct + '%');
+        if (pmSizeSliderWrap) {
+          var fillEl = pmSizeSliderWrap.querySelector('.pm-slider-fill');
+          var thumbEl = pmSizeSliderWrap.querySelector('.pm-slider-thumb-vis');
+          if (fillEl) fillEl.style.width = pct + '%';
+          if (thumbEl) thumbEl.style.left = pct + '%';
+        }
         if (activeSize) pmSizeSlider.setAttribute('aria-valuetext', pickLoc(activeSize.label));
       }
       if (pmSizeTicks) {
@@ -1186,7 +1272,7 @@
       pmRecurringFreq.hidden = !isRecurring;
     }
     if (pmMonthsVal) {
-      pmMonthsVal.textContent = String(months);
+      setOdometerValue(pmMonthsVal, String(months));
     }
     if (pmMonthsUnit) {
       pmMonthsUnit.textContent = months === 1
@@ -1194,9 +1280,9 @@
         : t('modal.monthPlural', 'months');
     }
 
-    pmQtyVal.textContent = String(state.modal.qty);
+    setOdometerValue(pmQtyVal, String(state.modal.qty));
     var totalPricing = getItemPricing(p, state.modal.sizeId, state.modal.cadenceId, state.modal.qty);
-    pmPrice.textContent = formatPrice(totalPricing.lineUsd, totalPricing.lineBrl, state.lang);
+    setOdometerValue(pmPrice, formatPrice(totalPricing.lineUsd, totalPricing.lineBrl, state.lang));
   }
 
   if (pmSizeSlider) {
@@ -1294,6 +1380,7 @@
       state.modal.qty
     );
     closeProductModal();
+    triggerCartPop();
     openCartDrawer();
   });
 
@@ -1409,17 +1496,17 @@
     }
 
     // Totals
-    cdSubtotal.textContent = formatPrice(totals.subtotalUsd, totals.subtotalBrl, state.lang);
+    setOdometerValue(cdSubtotal, formatPrice(totals.subtotalUsd, totals.subtotalBrl, state.lang));
     if (totals.discountUsd > 0 || totals.discountBrl > 0) {
       cdDiscountRow.hidden = false;
-      cdDiscount.textContent = '-' + formatPrice(totals.discountUsd, totals.discountBrl, state.lang);
+      setOdometerValue(cdDiscount, '-' + formatPrice(totals.discountUsd, totals.discountBrl, state.lang));
     } else {
       cdDiscountRow.hidden = true;
     }
-    cdShippingVal.textContent = (totals.shippingUsd === 0 && totals.shippingBrl === 0)
+    setOdometerValue(cdShippingVal, (totals.shippingUsd === 0 && totals.shippingBrl === 0)
       ? t('common.free', 'FREE')
-      : formatPrice(totals.shippingUsd, totals.shippingBrl, state.lang);
-    cdTotal.textContent = formatPrice(totals.totalUsd, totals.totalBrl, state.lang);
+      : formatPrice(totals.shippingUsd, totals.shippingBrl, state.lang));
+    setOdometerValue(cdTotal, formatPrice(totals.totalUsd, totals.totalBrl, state.lang));
   }
 
   function renderCheckoutItems() {
@@ -1476,17 +1563,17 @@
       }).join('');
     }
 
-    checkoutSubtotal.textContent = formatPrice(totals.subtotalUsd, totals.subtotalBrl, state.lang);
+    setOdometerValue(checkoutSubtotal, formatPrice(totals.subtotalUsd, totals.subtotalBrl, state.lang));
     if (totals.discountUsd > 0 || totals.discountBrl > 0) {
       checkoutDiscountRow.hidden = false;
-      checkoutDiscount.textContent = '-' + formatPrice(totals.discountUsd, totals.discountBrl, state.lang);
+      setOdometerValue(checkoutDiscount, '-' + formatPrice(totals.discountUsd, totals.discountBrl, state.lang));
     } else {
       checkoutDiscountRow.hidden = true;
     }
-    checkoutShipping.textContent = (totals.shippingUsd === 0 && totals.shippingBrl === 0)
+    setOdometerValue(checkoutShipping, (totals.shippingUsd === 0 && totals.shippingBrl === 0)
       ? t('common.free', 'FREE')
-      : formatPrice(totals.shippingUsd, totals.shippingBrl, state.lang);
-    cartFinalPrice.textContent = formatPrice(totals.totalUsd, totals.totalBrl, state.lang);
+      : formatPrice(totals.shippingUsd, totals.shippingBrl, state.lang));
+    setOdometerValue(cartFinalPrice, formatPrice(totals.totalUsd, totals.totalBrl, state.lang));
   }
 
   function syncToastSubtitle() {
@@ -1587,10 +1674,26 @@
   // --------------------------------------------------------------------------
   // Features Toast
   // --------------------------------------------------------------------------
+  function triggerCartPop() {
+    var cartBtn = document.getElementById('header-cart-btn');
+    [cartBtn, navCartCount].forEach(function (el) {
+      if (!el) return;
+      el.classList.remove('is-popping');
+      void el.offsetWidth;
+      el.classList.add('is-popping');
+    });
+    clearTimeout(state.cartPopTimer);
+    state.cartPopTimer = setTimeout(function () {
+      if (cartBtn) cartBtn.classList.remove('is-popping');
+      if (navCartCount) navCartCount.classList.remove('is-popping');
+    }, 400);
+  }
+
   function showCartToast() {
     clearTimeout(state.toastTimer);
     syncToastSubtitle();
     cartToast.hidden = false;
+    triggerCartPop();
     state.toastTimer = setTimeout(function () {
       cartToast.hidden = true;
     }, 5000);
@@ -2040,30 +2143,6 @@
   });
 
   // --------------------------------------------------------------------------
-  // Confirmation Share Button
-  // --------------------------------------------------------------------------
-  socialShareBtn.addEventListener('click', async function () {
-    var shareText = t('confirmation.shareText', "I just ordered Olívia's Coffee Beans — Eco-First Brazilian Specialty Coffee!");
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: t('common.brandName', 'Olívia Coffee Beans'),
-          text: shareText,
-          url: window.location.href
-        });
-        shareFeedback.textContent = t('confirmation.shareThanks', 'Thanks for sharing!');
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(shareText + ' ' + window.location.href);
-        shareFeedback.textContent = t('confirmation.shareCopied', 'Invite link copied to clipboard!');
-      } else {
-        shareFeedback.textContent = t('confirmation.shareReady', 'Ready to share with friends!');
-      }
-    } catch (_) {
-      shareFeedback.textContent = t('confirmation.shareReady', 'Invite link ready to share!');
-    }
-  });
-
-  // --------------------------------------------------------------------------
   // Global Escape Key
   // --------------------------------------------------------------------------
   document.addEventListener('keydown', function (event) {
@@ -2125,7 +2204,7 @@
 
     var featuresViewEl = document.getElementById('view-features');
     if (featuresViewEl) {
-      applyRevealGroup(featuresViewEl.querySelectorAll('.story-masthead, .story-chapter-grid, .commitment-btn'), 0);
+      applyRevealGroup(featuresViewEl.querySelectorAll('.story-masthead, .story-chapter-card, .commitment-btn'), 0);
     }
 
     var targets = document.querySelectorAll('.dtc-reveal');
@@ -2190,8 +2269,41 @@
     addToCart: addToCart,
     openCartDrawer: openCartDrawer,
     t: t,
-    getCartTotals: calculateTotals
+    getCartTotals: calculateTotals,
+    setOdometerValue: setOdometerValue
   };
+
+  // --------------------------------------------------------------------------
+  // v0.6 Scroll-Condensed Navbar & Subtle Hero Parallax
+  // --------------------------------------------------------------------------
+  var siteHeaderEl = document.getElementById('site-header');
+  var heroBleedImgEl = document.querySelector('.hero-bg-bleed-img');
+  var scrollTicking = false;
+
+  function syncScrollMotion() {
+    var y = Math.max(window.scrollY || window.pageYOffset || 0, 0);
+    if (siteHeaderEl) {
+      siteHeaderEl.classList.toggle('is-scrolled', y > 36);
+    }
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (heroBleedImgEl) {
+      if (!reduced && state.view === 'home') {
+        var shift = Math.min(y, 900) * 0.16;
+        heroBleedImgEl.style.setProperty('--hero-parallax-y', shift.toFixed(1) + 'px');
+      } else {
+        heroBleedImgEl.style.setProperty('--hero-parallax-y', '0px');
+      }
+    }
+  }
+
+  window.addEventListener('scroll', function () {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(function () {
+      syncScrollMotion();
+      scrollTicking = false;
+    });
+  }, { passive: true });
 
   // --------------------------------------------------------------------------
   // Initialize
@@ -2204,6 +2316,7 @@
   }
   applyLanguage(state.lang);
   setView(initialView, false);
+  syncScrollMotion();
   if (initialHash === 'quiz') {
     window.dispatchEvent(new CustomEvent('ocb:open-quiz'));
   }

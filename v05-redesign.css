@@ -4554,3 +4554,507 @@ body[data-view="cart"] {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   21. v0.6 EDITORIAL & FLUID MOTION SYSTEM
+   ========================================================================== */
+:root {
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 220ms;
+  --dur-mid: 380ms;
+  --dur-slow: 600ms;
+}
+
+/* Keyframes */
+@keyframes ocbHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ocbViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ocbContentSwap {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ocbBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ocbModalDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ocbCartPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Choreographed Hero Entrance & Parallax */
+.view--home.is-active .hero-line-cream {
+  animation: ocbHeroRise 0.58s var(--ease-fluid) 60ms both;
+}
+
+.view--home.is-active .hero-line-gold {
+  animation: ocbHeroRise 0.62s var(--ease-fluid) 150ms both;
+}
+
+.view--home.is-active .hero-copy-col {
+  animation: ocbHeroRise 0.64s var(--ease-fluid) 260ms both;
+}
+
+.hero-bg-bleed-img {
+  transform: translate3d(0, var(--hero-parallax-y, 0px), 0) scale(1.06);
+  will-change: transform;
+}
+
+/* Scroll-Condensed Floating Navbar */
+.site-header {
+  transition:
+    top 0.32s var(--ease-fluid),
+    height 0.32s var(--ease-fluid),
+    background-color 0.32s ease,
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
+}
+
+.site-header.is-scrolled {
+  top: 8px;
+  background: rgba(18, 34, 24, 0.90);
+  border-color: rgba(254, 197, 27, 0.36);
+  box-shadow: 0 18px 42px rgba(6, 14, 9, 0.44);
+}
+
+@media (min-width: 1024px) {
+  .site-header.is-scrolled {
+    top: 10px;
+    height: 64px;
+  }
+}
+
+/* Smooth Page View Switch */
+.view.is-active {
+  animation: ocbViewEnter 0.42s var(--ease-fluid) both;
+}
+
+/* Upgraded Scroll Reveals (.dtc-reveal) */
+.dtc-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.62s var(--ease-fluid) var(--reveal-delay, 0ms),
+    transform 0.62s var(--ease-fluid) var(--reveal-delay, 0ms);
+}
+
+.dtc-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Gliding Brewing Social Equity Accordion */
+.view--home .benefit-item .benefit-desc {
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transform: translateY(-4px);
+  transition:
+    max-height 0.42s var(--ease-fluid),
+    opacity 0.30s ease,
+    margin-top 0.34s var(--ease-fluid),
+    transform 0.34s var(--ease-fluid);
+}
+
+.view--home .benefit-item.is-active .benefit-desc {
+  display: block;
+  max-height: 220px;
+  opacity: 1;
+  margin-top: 12px;
+  transform: translateY(0);
+}
+
+.view--home .benefit-toggle-plus {
+  transition: transform 0.32s var(--ease-fluid);
+}
+
+/* Crossfading Testimonials & Animated Quiz Steps */
+.review-stage-rating,
+.review-stage-quote,
+.review-stage-meta-row {
+  animation: ocbContentSwap 0.38s var(--ease-fluid) both;
+}
+
+#quiz-modal-body > * {
+  animation: ocbContentSwap 0.36s var(--ease-fluid) both;
+}
+
+/* Liquid-Glass Popup Backdrop & Dialog Entrances */
+#product-modal:not([hidden]) .product-modal-backdrop,
+#quiz-modal:not([hidden]) .quiz-modal-backdrop,
+.impact-modal:not([hidden]) .impact-modal-backdrop,
+#view-confirmation:not([hidden]) .confirmation-modal-backdrop {
+  animation: ocbBackdropIn 0.28s ease both;
+}
+
+#product-modal:not([hidden]) .product-modal-dialog,
+#quiz-modal:not([hidden]) .quiz-modal-dialog,
+.impact-modal:not([hidden]) .impact-modal-dialog,
+#view-confirmation:not([hidden]) .confirmation-modal-dialog {
+  animation: ocbModalDialogIn 0.40s var(--ease-fluid) both;
+}
+
+/* Cart Badge Pop Feedback */
+.nav-cart-btn.is-popping,
+.nav-cart-count.is-popping {
+  animation: ocbCartPop 0.36s var(--ease-fluid) both;
+}
+
+/* Tactile Press & Card Motion Polish */
+.btn--accent:active,
+.btn--primary:active,
+.btn--hero:active,
+.btn--benefits-cta:active,
+.editorial-flagship-btn:active,
+.review-buy-btn:active,
+.story-impact-btn:active,
+.btn--purchase:active,
+.btn--return-home:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.editorial-card,
+.story-chapter-card,
+.view--features .commitment-btn {
+  transition:
+    transform 0.34s var(--ease-fluid),
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.34s var(--ease-fluid);
+}
+
+/* Impact Tracker Slot-Machine Odometer & Fluid Breakdown Bar */
+.ocb-odo {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ocb-pct-nowrap {
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.ocb-odo-digit {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.ocb-odo-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.64s var(--ease-fluid);
+  will-change: transform;
+}
+
+.ocb-odo-track > span {
+  display: block;
+  height: 1.1em;
+  line-height: 1.1em;
+  text-align: center;
+}
+
+.ocb-odo-static {
+  white-space: pre;
+}
+
+.impact-seg {
+  transition: width 0.68s var(--ease-fluid);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.is-lot-swapping {
+  animation: ocbContentSwap 0.34s var(--ease-fluid) both;
+}
+
+/* Bag Image Swap Transition */
+@keyframes ocbBagSwap {
+  from {
+    opacity: 0.18;
+    transform: scale(0.95);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+#product-modal .pm-image.is-img-swapping {
+  animation: ocbBagSwap 0.38s var(--ease-fluid) both;
+}
+
+/* Smooth Animated Bag Size Slider */
+.pm-slider-stage {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+.pm-slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 242, 230, 0.18);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pm-slider-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--ocb-accent-1);
+  transition: width 0.38s var(--ease-fluid);
+}
+
+.pm-slider-thumb-vis {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ocb-accent-1);
+  border: 3px solid var(--ocb-primary-2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
+  transform: translate(-50%, -50%);
+  transition: left 0.38s var(--ease-fluid), transform 0.2s ease, box-shadow 0.2s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pm-slider-stage #pm-size-slider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  background: transparent;
+}
+
+.pm-slider-stage:has(.pm-size-slider:focus-visible) .pm-slider-thumb-vis {
+  box-shadow: 0 0 0 4px rgba(254, 197, 27, 0.32), 0 2px 10px rgba(0, 0, 0, 0.38);
+}
+
+/* Cart Drawer Free Shipping Bar Transition */
+#cd-shipping-fill {
+  transition: width 0.65s var(--ease-fluid);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .view--home.is-active .hero-line-cream,
+  .view--home.is-active .hero-line-gold,
+  .view--home.is-active .hero-copy-col,
+  .view.is-active,
+  .review-stage-rating,
+  .review-stage-quote,
+  .review-stage-meta-row,
+  #quiz-modal-body > *,
+  #product-modal:not([hidden]) .product-modal-backdrop,
+  #quiz-modal:not([hidden]) .quiz-modal-backdrop,
+  .impact-modal:not([hidden]) .impact-modal-backdrop,
+  #view-confirmation:not([hidden]) .confirmation-modal-backdrop,
+  #product-modal:not([hidden]) .product-modal-dialog,
+  #quiz-modal:not([hidden]) .quiz-modal-dialog,
+  .impact-modal:not([hidden]) .impact-modal-dialog,
+  #view-confirmation:not([hidden]) .confirmation-modal-dialog,
+  .nav-cart-btn.is-popping,
+  .nav-cart-count.is-popping,
+  .is-lot-swapping,
+  #product-modal .pm-image.is-img-swapping {
+    animation: none !important;
+  }
+
+  .hero-bg-bleed-img {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .dtc-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .view--home .benefit-item .benefit-desc,
+  .view--home .benefit-toggle-plus,
+  .site-header,
+  .ocb-odo-track,
+  .impact-seg,
+  .pm-slider-fill,
+  .pm-slider-thumb-vis,
+  #cd-shipping-fill {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   22. v0.6 MODAL WIDTH, CONFIRMATION CLEARANCE, MONTHS ODOMETER & STORY LAYOUT
+   ========================================================================== */
+
+/* 1. People & Community Impact: wider dialog & balanced 3-card metrics row */
+#community-modal .impact-modal-dialog {
+  max-width: min(1180px, calc(100vw - 32px));
+}
+
+@media (min-width: 1024px) {
+  #community-modal .impact-grid--community {
+    grid-template-columns: 0.54fr 1.46fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  #community-modal .impact-simulator-card {
+    padding: 28px 22px;
+  }
+}
+
+@media (min-width: 768px) {
+  #community-modal .impact-metrics-grid--row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 1024px) {
+  #community-modal .impact-metrics-grid--row {
+    grid-template-columns: 1.34fr 0.83fr 0.83fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+}
+
+#community-modal .impact-metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 12px;
+  min-width: 0;
+}
+
+#community-modal .impact-metric-label {
+  line-height: 1.3;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+#community-modal .impact-metric-value {
+  white-space: nowrap;
+  font-size: clamp(16px, 1.55vw, 22px);
+  line-height: 1.15;
+}
+
+/* 2. Order Confirmation: clear top padding below close button & button spacing */
+#view-confirmation .confirmation-card {
+  padding: 74px 24px 32px;
+}
+
+@media (min-width: 768px) {
+  #view-confirmation .confirmation-card {
+    padding: 78px 44px 40px;
+  }
+}
+
+#view-confirmation .btn--return-home {
+  margin-top: 24px;
+}
+
+/* 3. Product Card Popup: keep recurring delivery months odometer centered */
+#product-modal .pm-freq-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+}
+
+/* 4. Our Story Masthead: balanced layout without commitment pills row */
+@media (min-width: 1024px) {
+  .view--features .story-masthead {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .view--features .story-masthead-left {
+    height: auto;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .view--features .story-masthead-copy {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .view--features .story-masthead-photo {
+    min-height: 400px;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
