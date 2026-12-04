@@ -1,17 +1,26 @@
-# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.5.6`)
+# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.6.1`)
 
 - **Project:** Olívia's Coffee Beans E-Commerce Storefront
-- **Current Version:** `v0.5.6` (`v0.4.3` preserved in `versions/v0.4.3/` and Git tag `v0.4.3`)
-- **Status:** Active `v0.5.6` responsive adaptability & visual polish release — unified liquid-glass design language across hero, checkout popup (`#view-confirmation`), Our Story 3-card chapter grid (`#view-features`), Roasts nav scroll (`#featured-roasts`), kraft Brewing Social Equity section, wider `4:3` seamless studio product photography, and tablet/mobile popup & hero refinements.
+- **Current Version:** `v0.6.1` (`v0.4.3` preserved in `versions/v0.4.3/` and Git tag `v0.4.3`)
+- **Status:** Active `v0.6.1` editorial motion, slot-machine odometer, and lean footer release — adds `v0.5.6 final` layout refinements, `v0.6` fluid motion choreography (hero parallax, scroll-condensed pill navbar, view transitions, gliding accordions, rolling digit odometers across Our Story popups, product cards/modal, cart drawer, and checkout, animated bag-size slider & photo swap, widened `#community-modal`, streamlined `#view-confirmation`, and balanced `#view-features` masthead), and `v0.6.1` decluttered lean editorial footer.
 - **Branch / Origin:** `main` (`https://github.com/lucasigreja5/Olivia-Coffee-Beans.git`)
 - **Primary Figma Design:** [Olívia's Coffee Beans Ecom v1](https://www.figma.com/design/V78KcA8hZVRIvB6y1Hh7T4/Ol%C3%ADvia-s-Coffee-Beans-Ecom-v1) (`ProductCard`: `141:1687`, `LanguageToggle`: `485:1473`)
 - **Architecture:** Zero-build static storefront (`HTML5` + `CSS3` + vanilla ES6 `JavaScript`) configured for GitHub Pages deployment.
 
 ---
 
-## 0. Latest Changes Since `v0.5.1` (`v0.5.2` → `v0.5.6`)
+## 0. Latest Changes (`v0.5.6` → `v0.6.1`)
 
-- **`v0.5.6` Responsive Adaptability & Studio Product Framing (`index.html`, `v05-redesign.css`, `assets/`):**
+- **`v0.6.1` Lean Editorial Footer (`882abc1`, 2026-12-04):**
+  - Decluttered `#site-footer` (`index.html`, `v05-redesign.css`): removed `.footer-badges`, `.footer-origin-note`, redundant `Commitments` links, `.footer-promo-hint`, `footer.demoNote`, and `.footer-giant-mark`; consolidated footer links (`HOME`, `ROASTS`, `OUR STORY`, `CART`) into a compact horizontal flex layout (`>= 768px`) and tight mobile column stack.
+  - Updated `en.footer.version` and `pt.footer.version` in `data/i18n.js` and `index.html` to `'Olívia Coffee Beans v0.6.1'`.
+- **`v0.6` Editorial & Fluid Motion System, Odometers & Modal Polish (`2283019`, 2026-12-04):**
+  - Added staggered hero entrance (`ocbHeroRise`), GPU hero parallax (`--hero-parallax-y`), `rAF`-throttled scroll-condensed `.site-header.is-scrolled`, `@keyframes ocbViewEnter` view transitions, smooth `max-height`/`opacity` accordion glide in `#benefits-accordion`, `@keyframes ocbContentSwap` for review/quiz transitions, modal backdrop/dialog entrances, `triggerCartPop()`, and `@media (prefers-reduced-motion: reduce)` guards.
+  - Implemented `setOdometerValue()` vertical `0`–`9` digit-reel odometers across `#impact-modal`, `#roasting-modal`, `#community-modal`, `.editorial-flagship-price` / `.editorial-card-price`, `#product-modal` (`#pm-qty-val`, `#pm-price`, `#pm-months-val`), `#cart-drawer`, and `#view-cart` totals, plus animated `.pm-slider-stage` fill/thumb and `@keyframes ocbBagSwap` bag-size photo transitions.
+  - Widened `#community-modal` (`min(1180px, calc(100vw - 32px))` with `1.34fr 0.83fr 0.83fr` single-line metric cards), removed the friend-share block from `#view-confirmation` with extra top clearance, and removed `.commitments-row` from `#view-features` `.story-masthead`.
+- **`v0.5.6 Final` Refinements (`02cfffb`, 2026-12-04):**
+  - Restored `v0.5.4` full-size desktop (`>= 1024px`) modal layout while keeping mobile/tablet rules; unboxed `.story-masthead-copy` and bled `.story-masthead-photo` flush to the right viewport edge on desktop; closed `#benefits-accordion` items on load (`activePillarIndex: -1`); replaced review quote marks with `.review-buy-btn` (**BUY THIS ROAST →** / **COMPRAR ESTA TORRA →**); and added a **Top Seller** pill badge on the flagship card.
+- **`v0.5.6` Responsive Adaptability & Studio Product Framing (`b5af8a3`, 2026-12-03):**
   - Regenerated wider `4:3` seamless cream-tan (`#F4EADB`) studio backdrops across 9 product images (`product-starter-pack.jpg`, `product-starter-pack-500g.jpg`, `product-starter-pack-1kg.jpg`, `product-cerrado-gold.png`, `product-serra-verde.png`, `product-chapada-decaf.png`, `product-mantiqueira-bloom.jpg`, `product-discovery-flight.jpg`, `product-pourover-flight.jpg`) with edge-to-edge `4:3` `object-fit: cover` framing on product cards and modal previews.
   - Compacted mobile/tablet (`< 1024px`) hero liquid-glass copy box and arranged **BUY NOW** / **LEARN MORE** side-by-side (`1fr 1fr` on mobile, flex row on `640px–1023px`) so hero photography stays prominent.
   - Added safe close-button clearance (`38×38px`, `top: 12px; right: 12px`), `max-height: calc(100svh - 28px)` scrolling, readable `4:3` modal media sizing, and compact action buttons across `#product-modal`, `#quiz-modal`, story impact modals, and `#view-confirmation`.
@@ -33,12 +42,12 @@
 
 | Path | Purpose |
 | :--- | :--- |
-| `index.html` | Multi-view SPA shell (`#view-home` with `#featured-roasts` / `#home-quiz-banner` / `.benefits-section`, `#view-features`, `#view-cart`, `#view-confirmation` modal), floating pill header, `#product-modal`, `#quiz-modal`, story modals (`#impact-modal`, `#roasting-modal`, `#community-modal`), `#cart-drawer`, and archived `TODO(v1.0)` sections |
+| `index.html` | Multi-view SPA shell (`#view-home` with `#featured-roasts` / `#home-quiz-banner` / `.benefits-section`, `#view-features`, `#view-cart`, `#view-confirmation` modal), floating pill header, lean `#site-footer` (`v0.6.1`), `#product-modal` (`.pm-slider-stage`), `#quiz-modal`, story modals (`#impact-modal`, `#roasting-modal`, `#community-modal`), `#cart-drawer`, and archived `TODO(v1.0)` sections |
 | `styles.css` | Core Figma Style Guides tokens (`:root`), responsive typography/grids, base section/view layout, `1:1` Product Card & Review Card styling, modals, drawer, and footer |
 | `m2-styles.css` | Styles for Coffee Match Quiz, Brew Social Equity banner, Farm-to-Cup Origin Impact Tracker, Our Story category modals, and archived Case Study components |
-| `v05-redesign.css` | `v0.5`–`v0.5.6` Editorial Flagship + Liquid-Glass & Responsive layer: floating pill header, `#view-home` hero/bento/benefits/editorial reviews, `#featured-roasts`, `#view-features` masthead & 3-card chapter grid, `#view-cart` & `#view-confirmation` modal, drawers, and `v0.5.6` mobile/tablet adaptability |
-| `app.js` | Hash routing, smooth **Roasts** scroll to `#featured-roasts`, state persistence (`localStorage` key `ocb_state_v1`), `EN` / `PT-BR` i18n renderer, 7-SKU catalog & rendering, product configurator, cart drawer, promo logic, checkout + confirmation modal, reveal observer, and customer review cards |
-| `m2-features.js` | Coffee Match Quiz (`#quiz-modal`), Origin & Impact Tracker, Our Story category modals, and Case Study specimen hooks |
+| `v05-redesign.css` | `v0.5`–`v0.6.1` Editorial Flagship + Liquid-Glass, Motion & Responsive layer: floating pill header, scroll-condensed navbar, hero parallax/choreography, odometer digit reels & slider animations, `#featured-roasts`, `#view-features` masthead & 3-card chapter grid, `#view-cart` & `#view-confirmation` modal, widened `#community-modal`, lean editorial footer (`Section 23`), and responsive adaptability |
+| `app.js` | Hash routing, smooth **Roasts** scroll to `#featured-roasts`, state persistence (`localStorage` key `ocb_state_v1`), `EN` / `PT-BR` i18n renderer, 7-SKU catalog & rendering, `setOdometerValue()` animations, `syncScrollMotion()`, product configurator + animated bag-size slider, cart drawer + `triggerCartPop()`, promo logic, checkout + confirmation modal, reveal observer, and customer review cards |
+| `m2-features.js` | Coffee Match Quiz (`#quiz-modal`), in-place Origin & Impact Tracker (`#impact-modal`), Roasting (`#roasting-modal`), and Community (`#community-modal`) DOM updates with rolling odometer metrics, and Case Study specimen hooks |
 | `data/products.js` | `window.OCB_CATALOG`: 7 Brazilian specialty coffee SKUs (`starter-pack` / **Olívia House Espresso**, `cerrado-gold`, `serra-verde`, `chapada-decaf`, `mantiqueira-bloom`, `discovery-flight`, `pourover-flight`), bag/grind/cadence rules, customer reviews (`rev-1`..`rev-3` with portraits), plus archived FAQ & brewing guide data |
 | `data/i18n.js` | `window.OCB_I18N` and `window.OCB_FORMAT_PRICE` (`en` USD `$` and `pt-BR` BRL `R$`) |
 | `data/m2-data.js` | `window.OCB_M2` deterministic quiz recommendations and 5-lot impact telemetry |
@@ -47,7 +56,7 @@
 | `versions/` | Lean historical archives (`v0.1` through `v0.4.3` + `shared-legacy-assets/` & `README.md`) for reconstructing prior builds without duplicating `assets/` |
 | `.github/workflows/` | GitHub Pages CI/CD workflows (`static.yml`, `jekyll-gh-pages.yml`) |
 | `HANDOFF.md` | This cross-machine handoff guide |
-| `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v0.5.6`) |
+| `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v0.6.1`) |
 | `docs/V05_NOTES.md` | `v0.5` design review notes & section-by-section iteration queue |
 | `docs/WALKTHROUGH.md` | Sanitized milestone & verification walkthrough |
 | `docs/history/conversation_log.json` | Sanitized `USER_INPUT` / `PLANNER_RESPONSE` conversation transcript |
@@ -59,7 +68,7 @@
 1. **Zero-Build Runtime:** No `package.json`, bundler, or compile step is required or desired; serve directly over any static HTTP server (`http://localhost:<port>/`). Always test via HTTP (not `file://`), using `Cache-Control: no-store` during QA.
 2. **Bilingual Parity (`EN` / `PT-BR`):** Every user-facing string must remain localized in both `en` (`$`) and `pt-BR` (`R$`) across `data/i18n.js`, `data/products.js`, and `data/m2-data.js`.
 3. **Cart Persistence:** Cart items, language preference, promo code, and checkout state persist in `localStorage` under `ocb_state_v1`.
-4. **Figma Visual Parity & `v0.5.6` Editorial Liquid-Glass Language:**
+4. **Figma Visual Parity & `v0.6.1` Editorial Liquid-Glass & Motion Language:**
    - Primary 1 (`#216756`), Primary 2 (`#1E3526`), Secondary 1 (`#E7DBCF`), Accent 1 (`#FEC51B`), Studio Cream (`#F4EADB`).
    - Floating architectural pill header (`rgba(30, 53, 38, 0.94)` with Accent 1 border) and `#1E3526` Deep Forest flagship surfaces across `#featured-roasts` (`roasts-bg-texture.jpg`), `#view-features` masthead, and `#view-cart` liquid-glass panels.
    - Product card and modal images use seamless `4:3` studio backgrounds (`#F4EADB`) with `object-fit: cover` across desktop, tablet, and mobile.
@@ -73,19 +82,18 @@ Before shipping **`v1.0`**, review and decide on these intentionally preserved i
 - [ ] **Beginner Brewing Guides** (`.brew-guide-section` in `index.html`, tab handlers in `app.js`, guide items in `data/products.js`): decide whether to restore to `#home` or delete permanently.
 - [ ] **Frequently Asked Questions** (`.faq-section` in `index.html`, accordion renderer in `app.js`, FAQ items in `data/products.js`): decide whether to restore to `#home` or delete permanently.
 - [ ] **UX/UI Case Study** (`#view-case-study`, `data-nav="case-study"` nav/drawer/footer links, `#case-study` route fallback in `app.js`, `.review-card--dark` specimen CSS): decide whether to restore or permanently remove.
-- [ ] **Footer Version String Sync:** Update `footer.version` in `index.html` and `data/i18n.js` (currently `v0.5.3`) to match the release version before `v1.0`.
+- [x] **Footer Version String Sync:** Updated `footer.version` in `index.html` and `data/i18n.js` to `'Olívia Coffee Beans v0.6.1'`.
 - [ ] **Remove QA Viewport Switcher:** Remove `<script src="qa-viewport.js">` from `index.html` and delete `qa-viewport.js` prior to public `v1.0` release.
 
 ---
 
 ## 4. Next Steps
 
-1. **QA Verification of `v0.5.6` Responsive & Media Updates:**
-   - Visually inspect desktop (`1440×900`), tablet (`768×1024`), and mobile (`402×874`) views for hero liquid-glass sizing, `4:3` product media framing inside cards & popups, close-icon clearance, and Our Story masthead element ordering.
-2. **Polish Remaining `v0.5` Sections (`docs/V05_NOTES.md`):**
-   - Review **Loved by Home Baristas** customer reviews layout and portrait prominence.
+1. **Sync `v0.6.1` & Handoff Commit to Remote (`origin/main`):**
+   - `v0.6` (`2283019`) is on `origin/main`; push `v0.6.1` (`882abc1`) and the updated handoff docs commit on `main` when ready.
+2. **Polish Remaining `v0.5`/`v0.6` Assets & Sections (`docs/V05_NOTES.md`):**
    - Clean up any unused intermediate hero/story assets once verified (`hero-banner-fullbleed.jpg`, `hero-banner-mobile.jpg`, legacy `story-*.png`).
-3. **Pre-`v1.0` Decisions & Remote Push:** Resolve the `TODO(v1.0)` checklist in Section 3 and push local commits on `main` to `origin/main` when ready.
+3. **Pre-`v1.0` Decisions & Cleanup:** Resolve the remaining `TODO(v1.0)` checklist items in Section 3 (archived Brewing Guides, FAQ, Case Study, and `qa-viewport.js`) prior to shipping `v1.0`.
 
 ---
 

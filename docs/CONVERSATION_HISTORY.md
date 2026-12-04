@@ -1,6 +1,6 @@
 # Conversation & Release History — Olívia's Coffee Beans
 
-Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.5.6`.
+Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.6.1`.
 
 ---
 
@@ -87,7 +87,21 @@ Chronological summary of design alignment, feature milestones, generated media a
 - **Home Roasts Scroll:** Removed the redundant `#view-shop` page, pointed **Roasts** navigation to scroll directly to `#featured-roasts` (retitled **Our Roasts & Flights**), and removed **Learn More About Our Roasts**.
 - **Kraft Brewing Social Equity & Our Story Masthead:** Restored `#E7DBCF` kraft-tan background on `.benefits-section` with full-bleed solar farm photography (`assets/benefits-farm-aerial.jpg`), fixed accordion close/toggle behavior in `app.js`, aligned the Our Story masthead and 3 commitment banners, and replaced the green beans backdrop on Our Story with section colors.
 
-## `v0.5.6` (2026-12-03) — Responsive Adaptability & Wider `4:3` Product Media
+## `v0.5.6` (2026-12-03, `b5af8a3`) — Responsive Adaptability & Wider `4:3` Product Media
 - **Wider `4:3` Product Photography & Framing (`assets/`, `v05-redesign.css`):** Regenerated wider `4:3` seamless cream-tan (`#F4EADB`) studio backgrounds across 9 product images (`product-starter-pack*.jpg`, `product-cerrado-gold.png`, `product-serra-verde.png`, `product-chapada-decaf.png`, `product-mantiqueira-bloom.jpg`, `product-discovery-flight.jpg`, `product-pourover-flight.jpg`) with `object-fit: cover` edge-to-edge card/modal framing.
 - **Mobile & Tablet (`< 1024px`) Polish (`index.html`, `v05-redesign.css`):** Compacted `.hero-copy-col` with side-by-side hero buttons, added `38×38px` close-icon clearance and `4:3` readable image sizing across all popups, reordered `.story-masthead` so `BREWING SOCIAL EQUITY` appears above the hero photo followed by copy and commitments, and removed `↓` arrows inside `.commitment-btn`.
+
+## `v0.5.6 Final` (2026-12-04, `02cfffb`) — Story Masthead, Closed Accordions, Review CTA & Top Seller Badge
+- **Desktop Modal & Story Masthead (`v05-redesign.css`):** Restored `v0.5.4` full-size desktop (`>= 1024px`) modal proportions while preserving mobile/tablet layouts; unboxed `.story-masthead-copy` left-aligned under `BREWING SOCIAL EQUITY` and extended `.story-masthead-photo` full-bleed right without border/radius.
+- **Accordions, Reviews & Flagship Badge (`index.html`, `app.js`, `data/i18n.js`, `v05-redesign.css`):** Initialized `#benefits-accordion` closed (`state.activePillarIndex = -1`), removed `.review-stage-quote-mark`, added **BUY THIS ROAST →** / **COMPRAR ESTA TORRA →** (`.review-buy-btn`) and uniform mobile `.review-tab-pill` widths, added a **Top Seller** (`Mais Vendido`) badge on the flagship card, and omitted altitude (`1,150m`) from `.editorial-flagship-meta`.
+
+## `v0.6` (2026-12-04, `2283019`) — Sleek Motion, Rolling Odometers, Animated Bag-Size Slider & Modal Polish
+- **Editorial Motion System (`v05-redesign.css`, `app.js`):** Added staggered hero entrance (`ocbHeroRise`), GPU hero parallax (`--hero-parallax-y`), scroll-condensed `.site-header.is-scrolled`, `@keyframes ocbViewEnter` view transitions, smooth `max-height`/`opacity` accordion glides, `@keyframes ocbContentSwap` transitions, modal entrance animations, `triggerCartPop()`, and `@media (prefers-reduced-motion: reduce)` fallbacks.
+- **Slot-Machine Odometers & Animated Configurator (`app.js`, `m2-features.js`, `v05-redesign.css`):** Built `setOdometerValue()` vertical `0`–`9` digit-reel animations and refactored `#impact-modal`, `#roasting-modal`, `#community-modal`, product card prices, `#product-modal` (`#pm-qty-val`, `#pm-price`, `#pm-months-val`), `#cart-drawer`, and `#view-cart` totals to update in-place; added smooth `.pm-slider-stage` fill/thumb glides and `@keyframes ocbBagSwap` bag-size image transitions.
+- **Popup & Masthead Refinements (`index.html`, `app.js`, `v05-redesign.css`):** Widened `#community-modal` (`min(1180px, calc(100vw - 32px))` with `1.34fr 0.83fr 0.83fr` single-line metric cards), removed the friend-share block from `#view-confirmation` with extra top padding, and removed `.commitments-row` from `#view-features` `.story-masthead`.
+
+## `v0.6.1` (2026-12-04, `882abc1`) — Decluttered Lean Editorial Footer & Handoff Sync
+- **Lean Footer (`index.html`, `data/i18n.js`, `v05-redesign.css`):** Removed `.footer-badges`, `.footer-origin-note`, redundant `Commitments` column, `.footer-promo-hint`, `footer.demoNote`, and `.footer-giant-mark`; consolidated navigation (`HOME`, `ROASTS`, `OUR STORY`, `CART`) into a compact flex row (`>= 768px`) and tight mobile column stack; updated `footer.version` to `'Olívia Coffee Beans v0.6.1'`.
+- **Browser QA (`http://localhost:8765/#home`):** Verified Desktop (`1440×900`, footer height `224px`), Tablet (`820×1180`, height `214px`), and Mobile (`390×844`, height `298px`) with `0` console errors, `0` failed local requests, and `0` horizontal overflow.
+- **Handoff Refresh:** Updated `HANDOFF.md`, `docs/CONVERSATION_HISTORY.md`, and sanitized `docs/history/conversation_log.json`, committed locally on `main`, and archived `Olivia Coffee Beans-v0.6.1-041226-<HHMM>.zip`.
 
