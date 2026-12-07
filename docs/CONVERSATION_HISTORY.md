@@ -1,6 +1,6 @@
 # Conversation & Release History — Olívia's Coffee Beans
 
-Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.6.1`.
+Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.7`.
 
 ---
 
@@ -104,4 +104,13 @@ Chronological summary of design alignment, feature milestones, generated media a
 - **Lean Footer (`index.html`, `data/i18n.js`, `v05-redesign.css`):** Removed `.footer-badges`, `.footer-origin-note`, redundant `Commitments` column, `.footer-promo-hint`, `footer.demoNote`, and `.footer-giant-mark`; consolidated navigation (`HOME`, `ROASTS`, `OUR STORY`, `CART`) into a compact flex row (`>= 768px`) and tight mobile column stack; updated `footer.version` to `'Olívia Coffee Beans v0.6.1'`.
 - **Browser QA (`http://localhost:8765/#home`):** Verified Desktop (`1440×900`, footer height `224px`), Tablet (`820×1180`, height `214px`), and Mobile (`390×844`, height `298px`) with `0` console errors, `0` failed local requests, and `0` horizontal overflow.
 - **Handoff Refresh:** Updated `HANDOFF.md`, `docs/CONVERSATION_HISTORY.md`, and sanitized `docs/history/conversation_log.json`, committed locally on `main`, and archived `Olivia Coffee Beans-v0.6.1-041226-<HHMM>.zip`.
+
+## `v0.7` (2026-12-07, `1c27b46`) — WCAG Accessibility, Contrast, Focus Management, Tap Targets & Usability Audit Fixes
+- **Swarm Audit & Remediation (`index.html`, `app.js`, `m2-features.js`, `v05-redesign.css`, `data/i18n.js`, `qa-viewport.js`):**
+  - **Landmarks & Shared Dialog Focus Management:** Moved `#site-footer` (`contentinfo`) and `#view-confirmation` outside `<main id="app-main" tabindex="-1">`, localized `.skip-link`, added `OCB_APP.activateDialog` / `deactivateDialog` across all 8 dialogs/drawers (background `inert`, scroll lock, `Tab`/`Shift+Tab` trap, `Escape`, focus restoration), and added `role="dialog"`, `aria-modal="true"`, and `hidden` on `#mobile-drawer`.
+  - **Screen-Reader Odometers, Accordions, Testimonials & Close ARIA:** Wrapped `0–9` odometer reels in `.ocb-odo-visual[aria-hidden="true"]` paired with `.sr-only[data-odo-sr]` (eliminating 280 raw AXTree digits on Home), converted `#benefits-accordion` to `.benefit-entry` buttons + sibling `.benefit-panel[role="region"][hidden]`, separated `#review-tabpanel` and `.review-switcher[role="tablist"]` with roving `tabindex` + arrow/Home/End keyboard navigation, and localized distinct modal close `aria-label` strings.
+  - **WCAG AA Contrast, Tap Targets & Typography Floor:** Improved contrast and `:focus-visible` rings across sliders and interactive controls, enlarged touch targets (`>= 24–44px` across lot dots, sliders, ticks, steppers, remove/info/close buttons, and mobile footer links), raised micro-copy to `>= 12px`, and added `scroll-margin-top: 90px` on `#featured-roasts`.
+  - **Checkout, Cart, Quiz & QA Gating:** Gated `#ocb-qa-bar` behind `?qa=1`; prevented post-purchase cart re-seeding (`state.userEmptiedCart`); fixed invalid `'espresso'` default/seed grind IDs to `'whole-bean'`; added synced `#checkout-promo-wrap`, `#checkout-empty-notice[role="alert"]`, `aria-invalid`/`aria-describedby` error linking, and focus retention on qty/item/promo actions; restored `#quiz-customize-btn` and clean quiz resets; localized remaining PT-BR attributes; and bumped `footer.version` to `'Olívia Coffee Beans v0.7'`.
+- **Browser QA (`http://localhost:8765/#home`):** Verified across Desktop (`1440×900`), Tablet (`820×1180`), and Mobile (`390×844`) in `EN` and `PT-BR` with `0` console errors, `0` failed requests, and `0` horizontal overflow.
+- **Handoff Refresh:** Updated `HANDOFF.md`, `docs/CONVERSATION_HISTORY.md`, and sanitized `docs/history/conversation_log.json`, verified clean privacy scan, committed locally on `main`, and archived `Olivia Coffee Beans-v0.7-071226-<HHMM>.zip`.
 
