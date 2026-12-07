@@ -21,7 +21,7 @@
   <script src="qa-viewport.js?v=0.5.3" defer></script>
 </head>
 <body data-view="home">
-  <a class="skip-link" href="#app-main">Skip to main content</a>
+  <a class="skip-link" href="#app-main" data-i18n="common.skipToContent">Skip to main content</a>
   <header class="site-header" id="site-header">
     <div class="header-inner">
       <a href="#home" class="brand-logo" aria-label="Olívia Coffee Beans Home" data-i18n-aria="nav.homeAria" data-nav="home">
@@ -29,7 +29,7 @@
         <img class="logo-img logo-img--green" src="assets/logo-green.svg" width="285" height="93" alt="Olívia Coffee Beans">
       </a>
 
-      <nav class="desktop-nav" aria-label="Primary Navigation">
+      <nav class="desktop-nav" data-i18n-aria="nav.mainNavAria" aria-label="Primary Navigation">
         <a href="#home" class="nav-link is-active" data-nav="home" data-i18n="nav.home">HOME</a>
         <a href="#featured-roasts" class="nav-link" data-nav="roasts" data-i18n="nav.shop">ROASTS</a>
         <a href="#features" class="nav-link" data-nav="features" data-i18n="nav.features">OUR STORY</a>
@@ -51,7 +51,7 @@
   </header>
 
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation" aria-hidden="true">
+  <aside class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" data-i18n-aria="nav.mobileDrawerAria" aria-label="Mobile Navigation" aria-hidden="true" hidden>
     <button type="button" class="drawer-close-btn" id="drawer-close-btn" data-i18n-aria="nav.closeMenuAria" aria-label="Close navigation menu">
       <img src="assets/icon-close-green.svg" width="32" height="32" alt="">
     </button>
@@ -59,7 +59,7 @@
       <a href="#home" class="drawer-logo" data-nav="home" data-i18n-aria="nav.homeAria" aria-label="Olívia Coffee Beans Home">
         <img src="assets/logo-cream.svg" width="141" height="46" alt="Olívia Coffee Beans">
       </a>
-      <nav class="drawer-links" aria-label="Mobile Menu Links">
+      <nav class="drawer-links" data-i18n-aria="nav.mobileNavAria" aria-label="Mobile Menu Links">
         <a href="#home" class="drawer-link" data-nav="home" data-i18n="nav.home">HOME</a>
         <a href="#featured-roasts" class="drawer-link" data-nav="roasts" data-i18n="nav.shop">ROASTS</a>
         <a href="#features" class="drawer-link" data-nav="features" data-i18n="nav.features">OUR STORY</a>
@@ -75,7 +75,7 @@
     </div>
   </aside>
 
-  <main id="app-main">
+  <main id="app-main" tabindex="-1">
     <!-- VIEW 1: HOMEPAGE -->
     <section id="view-home" class="view view--home is-active" data-view="home" aria-labelledby="hero-heading">
       <div class="home-hero-band">
@@ -134,7 +134,7 @@
         <div class="section-inner benefits-inner">
           <div class="benefits-panoramic">
             <div class="benefits-photo-card">
-              <img class="benefits-bg-img" src="assets/benefits-farm-aerial.jpg" alt="Aerial view of Olívia Coffee Beans solar coffee farm" loading="lazy">
+              <img class="benefits-bg-img" src="assets/benefits-farm-aerial.jpg" data-i18n-alt="alt.benefits" alt="Aerial view of Olívia Coffee Beans solar coffee farm" loading="lazy">
             </div>
 
             <div class="benefits-editorial">
@@ -146,41 +146,53 @@
               </header>
 
               <div class="benefits-accordion" id="benefits-accordion">
-                <button type="button" class="benefit-item" data-pillar="0" aria-expanded="false">
-                  <span class="benefit-item-head">
-                    <span class="benefit-num">01</span>
-                    <img class="benefit-icon" src="assets/badge-traceable.svg" width="36" height="36" alt="">
-                    <span class="benefit-title" data-i18n="valueProps.pillar1Title">100% Traceable Lots</span>
-                    <span class="benefit-toggle-plus" aria-hidden="true">+</span>
-                  </span>
-                  <span class="benefit-desc" data-i18n="valueProps.pillar1Desc">
-                    Direct partnerships with Cerrado Mineiro, Sul de Minas, and Chapada Diamantina growers earning 35–42% above commodity benchmarks.
-                  </span>
-                </button>
+                <div class="benefit-entry">
+                  <button type="button" class="benefit-item" id="benefit-trigger-1" data-pillar="0" aria-expanded="false" aria-controls="benefit-panel-1">
+                    <span class="benefit-item-head">
+                      <span class="benefit-num">01</span>
+                      <img class="benefit-icon" src="assets/badge-traceable.svg" width="36" height="36" alt="">
+                      <span class="benefit-title" data-i18n="valueProps.pillar1Title">100% Traceable Lots</span>
+                      <span class="benefit-toggle-plus" aria-hidden="true">+</span>
+                    </span>
+                  </button>
+                  <div class="benefit-panel" id="benefit-panel-1" role="region" aria-labelledby="benefit-trigger-1" hidden>
+                    <p class="benefit-desc" data-i18n="valueProps.pillar1Desc">
+                      Direct partnerships with Cerrado Mineiro, Sul de Minas, and Chapada Diamantina growers earning 35–42% above commodity benchmarks.
+                    </p>
+                  </div>
+                </div>
 
-                <button type="button" class="benefit-item" data-pillar="1" aria-expanded="false">
-                  <span class="benefit-item-head">
-                    <span class="benefit-num">02</span>
-                    <img class="benefit-icon" src="assets/badge-carbon.svg" width="36" height="36" alt="">
-                    <span class="benefit-title" data-i18n="valueProps.pillar2Title">Carbon-Neutral Roasting</span>
-                    <span class="benefit-toggle-plus" aria-hidden="true">+</span>
-                  </span>
-                  <span class="benefit-desc" data-i18n="valueProps.pillar2Desc">
-                    Solar-powered small-batch roasting paired with 100% home-compostable kraft bags and verified agroforestry offsets.
-                  </span>
-                </button>
+                <div class="benefit-entry">
+                  <button type="button" class="benefit-item" id="benefit-trigger-2" data-pillar="1" aria-expanded="false" aria-controls="benefit-panel-2">
+                    <span class="benefit-item-head">
+                      <span class="benefit-num">02</span>
+                      <img class="benefit-icon" src="assets/badge-carbon.svg" width="36" height="36" alt="">
+                      <span class="benefit-title" data-i18n="valueProps.pillar2Title">Carbon-Neutral Roasting</span>
+                      <span class="benefit-toggle-plus" aria-hidden="true">+</span>
+                    </span>
+                  </button>
+                  <div class="benefit-panel" id="benefit-panel-2" role="region" aria-labelledby="benefit-trigger-2" hidden>
+                    <p class="benefit-desc" data-i18n="valueProps.pillar2Desc">
+                      Solar-powered small-batch roasting paired with 100% home-compostable kraft bags and verified agroforestry offsets.
+                    </p>
+                  </div>
+                </div>
 
-                <button type="button" class="benefit-item" data-pillar="2" aria-expanded="false">
-                  <span class="benefit-item-head">
-                    <span class="benefit-num">03</span>
-                    <img class="benefit-icon" src="assets/badge-community.svg" width="36" height="36" alt="">
-                    <span class="benefit-title" data-i18n="valueProps.pillar3Title">Community Reinvestment</span>
-                    <span class="benefit-toggle-plus" aria-hidden="true">+</span>
-                  </span>
-                  <span class="benefit-desc" data-i18n="valueProps.pillar3Desc">
-                    Every bag funds rural school supplies and clean-water filtration projects across our partner coffee regions.
-                  </span>
-                </button>
+                <div class="benefit-entry">
+                  <button type="button" class="benefit-item" id="benefit-trigger-3" data-pillar="2" aria-expanded="false" aria-controls="benefit-panel-3">
+                    <span class="benefit-item-head">
+                      <span class="benefit-num">03</span>
+                      <img class="benefit-icon" src="assets/badge-community.svg" width="36" height="36" alt="">
+                      <span class="benefit-title" data-i18n="valueProps.pillar3Title">Community Reinvestment</span>
+                      <span class="benefit-toggle-plus" aria-hidden="true">+</span>
+                    </span>
+                  </button>
+                  <div class="benefit-panel" id="benefit-panel-3" role="region" aria-labelledby="benefit-trigger-3" hidden>
+                    <p class="benefit-desc" data-i18n="valueProps.pillar3Desc">
+                      Every bag funds rural school supplies and clean-water filtration projects across our partner coffee regions.
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div class="benefits-actions">
@@ -237,7 +249,7 @@
     </section>
 
     <!-- VIEW 3: PRODUCT DETAILS / FEATURES -->
-    <section id="view-features" class="view view--features" data-view="features" aria-label="Product Features and Commitments" hidden>
+    <section id="view-features" class="view view--features" data-view="features" data-i18n-aria="features.sectionAria" aria-label="Product Features and Commitments" hidden>
       <!-- Masthead Band: Brewing Social Equity -->
       <article id="brewing-equity" class="story-band story-band--intro">
         <div class="story-container">
@@ -253,20 +265,20 @@
             </div>
 
             <div class="story-masthead-photo">
-              <img class="story-photo-img story-photo-img--roasting" src="assets/story-roasting.jpg" alt="Solar-powered small-batch coffee roasting">
+              <img class="story-photo-img story-photo-img--roasting" src="assets/story-roasting.jpg" data-i18n-alt="alt.storyHero" alt="Solar-powered small-batch coffee roasting">
             </div>
           </div>
         </div>
       </article>
 
       <!-- Unified 3-Card Story Chapters Grid -->
-      <section class="story-band story-band--chapters" id="story-chapters" aria-label="Our 3 Commitments in Action">
+      <section class="story-band story-band--chapters" id="story-chapters" data-i18n-aria="features.chaptersAria" aria-label="Our 3 Commitments in Action">
         <div class="story-container">
           <div class="story-chapters-grid">
             <!-- Chapter 01: From Farm to Cup -->
             <article id="farm-to-cup" class="story-chapter-card">
               <div class="story-chapter-card-media">
-                <img class="story-photo-img story-photo-img--farm" src="assets/story-farm-v2.jpg" alt="Coffee farmer hands sorting ripe red and golden coffee cherries into a woven basket" loading="lazy">
+                <img class="story-photo-img story-photo-img--farm" src="assets/story-farm-v2.jpg" data-i18n-alt="alt.storyFarm" alt="Coffee farmer hands sorting ripe red and golden coffee cherries into a woven basket" loading="lazy">
               </div>
               <div class="story-chapter-card-body">
                 <span class="story-chapter-index" aria-hidden="true">01</span>
@@ -281,7 +293,7 @@
             <!-- Chapter 02: Zero Waste Roasting -->
             <article id="zero-waste" class="story-chapter-card">
               <div class="story-chapter-card-media">
-                <img class="story-photo-img story-photo-img--zw" src="assets/story-zerowaste-v2.jpg" alt="Compostable kraft coffee pouches beside freshly roasted beans in a solar-powered roastery" loading="lazy">
+                <img class="story-photo-img story-photo-img--zw" src="assets/story-zerowaste-v2.jpg" data-i18n-alt="alt.storyRoasting" alt="Compostable kraft coffee pouches beside freshly roasted beans in a solar-powered roastery" loading="lazy">
               </div>
               <div class="story-chapter-card-body">
                 <span class="story-chapter-index" aria-hidden="true">02</span>
@@ -296,7 +308,7 @@
             <!-- Chapter 03: People Over Profit -->
             <article id="people-over-profit" class="story-chapter-card">
               <div class="story-chapter-card-media">
-                <img class="story-photo-img story-photo-img--farmer" src="assets/story-farmer-v2.jpg" alt="Brazilian coffee farming family smiling in a sunlit Minas Gerais hillside grove" loading="lazy">
+                <img class="story-photo-img story-photo-img--farmer" src="assets/story-farmer-v2.jpg" data-i18n-alt="alt.storyCommunity" alt="Brazilian coffee farming family smiling in a sunlit Minas Gerais hillside grove" loading="lazy">
               </div>
               <div class="story-chapter-card-body">
                 <span class="story-chapter-index" aria-hidden="true">03</span>
@@ -320,12 +332,26 @@
 
           <div class="checkout-items-list" id="checkout-items-list"></div>
 
-          <div class="checkout-empty-notice" id="checkout-empty-notice" hidden>
+          <div class="checkout-empty-notice" id="checkout-empty-notice" role="alert" hidden>
             <p data-i18n="checkout.emptyCartNotice">Your cart is currently empty. Add a roast from our shop before completing checkout.</p>
             <a href="#featured-roasts" class="btn btn--primary" data-nav="roasts" data-i18n="checkout.emptyCartCta">EXPLORE ROASTS</a>
           </div>
 
           <div class="cart-card-footer">
+            <div class="checkout-promo-wrap" id="checkout-promo-wrap">
+              <form class="checkout-promo-form" id="checkout-promo-form" novalidate>
+                <label class="checkout-promo-label" for="checkout-promo-input" data-i18n="cartDrawer.promoLabel">Promo Code</label>
+                <div class="checkout-promo-row">
+                  <input type="text" class="checkout-promo-input" id="checkout-promo-input" data-i18n-placeholder="cartDrawer.promoPlaceholder" placeholder="OLIVIA15 or FREESHIP" autocomplete="off">
+                  <button type="submit" class="btn checkout-promo-btn" id="checkout-promo-apply-btn" data-i18n="cartDrawer.applyBtn">APPLY</button>
+                </div>
+                <p class="checkout-promo-feedback" id="checkout-promo-feedback" aria-live="polite"></p>
+              </form>
+              <div class="checkout-promo-active" id="checkout-promo-active" hidden>
+                <span class="checkout-promo-chip" id="checkout-promo-chip">OLIVIA15 (-15%)</span>
+                <button type="button" class="checkout-promo-remove" id="checkout-promo-remove-btn" data-i18n="cartDrawer.removePromoBtn">Remove</button>
+              </div>
+            </div>
             <div class="cart-price-breakdown" id="checkout-breakdown">
               <p><span data-i18n="checkout.totalItemsPriceLabel">Total Items Price:</span> <span id="checkout-subtotal">$24.00</span></p>
               <p id="checkout-discount-row" hidden><span data-i18n="checkout.discountLabel">Promo Discount:</span> <span id="checkout-discount">-$0.00</span></p>
@@ -347,7 +373,7 @@
 
           <div class="form-field" data-field="address">
             <label for="field-address" class="field-label" data-i18n="checkout.addressLabel">Shipping Address</label>
-            <input type="text" id="field-address" name="address" class="field-input" data-i18n-placeholder="checkout.addressPlaceholder" placeholder="Street, number, city, and postal code" autocomplete="street-address" required>
+            <input type="text" id="field-address" name="address" class="field-input" data-i18n-placeholder="checkout.addressPlaceholder" placeholder="Street, number, city, postal code" autocomplete="street-address" required>
             <span class="field-error" id="error-address" aria-live="polite"></span>
           </div>
 
@@ -391,31 +417,6 @@
       </div>
     </section>
 
-    <!-- VIEW 5: ORDER CONFIRMATION POPUP (OVER CHECKOUT) -->
-    <div id="view-confirmation" class="view--confirmation confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-heading" aria-hidden="true" hidden>
-      <div class="confirmation-modal-backdrop" data-action="close-confirmation"></div>
-      <div class="confirmation-modal-dialog">
-        <button type="button" class="confirmation-close-btn" id="confirmation-close-btn" data-action="close-confirmation" data-i18n-aria="modal.closeAria" aria-label="Close order confirmation">
-          <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
-        </button>
-        <div class="confirmation-card">
-          <h2 id="confirm-heading" class="confirmation-title" data-i18n="confirmation.title">CONGRATULATIONS!</h2>
-          <p class="confirmation-subtitle" data-i18n="confirmation.subtitle">Your order is already on the way!</p>
-
-          <div class="confirm-receipt" id="confirm-receipt">
-            <div class="confirm-receipt-head">
-              <span class="confirm-receipt-label" data-i18n="confirmation.orderNumberLabel">Order Number</span>
-              <strong class="confirm-order-id" id="confirm-order-id">#OCB-1000</strong>
-            </div>
-            <div class="confirm-order-summary" id="confirm-order-summary"></div>
-            <p class="confirm-impact-note" id="confirm-impact-note"></p>
-          </div>
-
-          <button type="button" class="btn btn--primary btn--return-home" data-action="return-home" data-i18n="confirmation.returnHomeBtn">RETURN HOME</button>
-        </div>
-      </div>
-    </div>
-
     <!-- TODO(v1.0): Decide whether to restore or permanently remove VIEW 6: UX/UI CASE STUDY
     <section id="view-case-study" class="view view--case-study" data-view="case-study" aria-labelledby="case-study-heading" hidden>
       <div class="case-study-shell">
@@ -434,35 +435,60 @@
       </div>
     </section>
     -->
+  </main>
 
-    <!-- SHARED SITE FOOTER -->
-    <footer class="site-footer" id="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <a href="#home" class="footer-logo" data-nav="home" data-i18n-aria="nav.homeAria" aria-label="Olívia Coffee Beans Home">
-            <img src="assets/logo-cream.svg" width="150" height="49" alt="Olívia Coffee Beans">
-          </a>
-          <p class="footer-tagline" data-i18n="footer.tagline">
-            Eco-first Brazilian specialty coffee. Solar-roasted, direct-trade, and 100% compostable.
-          </p>
+  <!-- SHARED SITE FOOTER -->
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="footer-logo" data-nav="home" data-i18n-aria="nav.homeAria" aria-label="Olívia Coffee Beans Home">
+          <img src="assets/logo-cream.svg" width="150" height="49" alt="Olívia Coffee Beans">
+        </a>
+        <p class="footer-tagline" data-i18n="footer.tagline">
+          Eco-first Brazilian specialty coffee. Solar-roasted, direct-trade, and 100% compostable.
+        </p>
+      </div>
+
+      <nav class="footer-nav" data-i18n-aria="nav.footerNavAria" aria-label="Footer navigation">
+        <ul class="footer-links">
+          <li><a href="#home" data-nav="home" data-i18n="nav.home">HOME</a></li>
+          <li><a href="#featured-roasts" data-nav="roasts" data-i18n="nav.shop">ROASTS</a></li>
+          <li><a href="#features" data-nav="features" data-i18n="nav.features">OUR STORY</a></li>
+          <li><a href="#cart" data-nav="cart" data-i18n="nav.cart">CART</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy" data-i18n="footer.copyright">© 2026 Olívia Coffee Beans. All rights reserved.</p>
+      <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.7</span></p>
+    </div>
+  </footer>
+
+  <!-- VIEW 5: ORDER CONFIRMATION POPUP (OVER CHECKOUT) -->
+  <div id="view-confirmation" class="view--confirmation confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-heading" aria-hidden="true" hidden>
+    <div class="confirmation-modal-backdrop" data-action="close-confirmation"></div>
+    <div class="confirmation-modal-dialog">
+      <button type="button" class="confirmation-close-btn" id="confirmation-close-btn" data-action="close-confirmation" data-i18n-aria="confirmation.closeAria" aria-label="Close order confirmation">
+        <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
+      </button>
+      <div class="confirmation-card">
+        <h2 id="confirm-heading" class="confirmation-title" data-i18n="confirmation.title">CONGRATULATIONS!</h2>
+        <p class="confirmation-subtitle" data-i18n="confirmation.subtitle">Your order is already on the way!</p>
+
+        <div class="confirm-receipt" id="confirm-receipt">
+          <div class="confirm-receipt-head">
+            <span class="confirm-receipt-label" data-i18n="confirmation.orderNumberLabel">Order Number</span>
+            <strong class="confirm-order-id" id="confirm-order-id">#OCB-1000</strong>
+          </div>
+          <div class="confirm-order-summary" id="confirm-order-summary"></div>
+          <p class="confirm-impact-note" id="confirm-impact-note"></p>
         </div>
 
-        <nav class="footer-nav" aria-label="Footer navigation">
-          <ul class="footer-links">
-            <li><a href="#home" data-nav="home" data-i18n="nav.home">HOME</a></li>
-            <li><a href="#featured-roasts" data-nav="roasts" data-i18n="nav.shop">ROASTS</a></li>
-            <li><a href="#features" data-nav="features" data-i18n="nav.features">OUR STORY</a></li>
-            <li><a href="#cart" data-nav="cart" data-i18n="nav.cart">CART</a></li>
-          </ul>
-        </nav>
+        <button type="button" class="btn btn--primary btn--return-home" data-action="return-home" data-i18n="confirmation.returnHomeBtn">RETURN HOME</button>
       </div>
-
-      <div class="footer-bottom">
-        <p class="footer-copy" data-i18n="footer.copyright">© 2026 Olívia Coffee Beans. All rights reserved.</p>
-        <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.6.1</span></p>
-      </div>
-    </footer>
-  </main>
+    </div>
+  </div>
 
   <!-- PRODUCT CONFIGURATOR MODAL -->
   <div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" aria-hidden="true" hidden>
@@ -515,9 +541,9 @@
             <div class="pm-recurring-freq" id="pm-recurring-freq" hidden>
               <span class="pm-recurring-every" data-i18n="modal.everyLabel">Deliver every</span>
               <div class="pm-freq-stepper">
-                <button type="button" class="qty-btn pm-freq-btn" id="pm-months-dec" aria-label="Decrease months">−</button>
+                <button type="button" class="qty-btn pm-freq-btn" id="pm-months-dec" data-i18n-aria="modal.decreaseMonthsAria" aria-label="Decrease months">−</button>
                 <span class="pm-freq-val" id="pm-months-val" aria-live="polite">1</span>
-                <button type="button" class="qty-btn pm-freq-btn" id="pm-months-inc" aria-label="Increase months">+</button>
+                <button type="button" class="qty-btn pm-freq-btn" id="pm-months-inc" data-i18n-aria="modal.increaseMonthsAria" aria-label="Increase months">+</button>
               </div>
               <span class="pm-recurring-unit" id="pm-months-unit">month</span>
             </div>
@@ -576,7 +602,7 @@
       <form class="cd-promo-form" id="cd-promo-form" novalidate>
         <label for="cd-promo-input" class="field-label cd-promo-label" data-i18n="cartDrawer.promoLabel">Promo Code</label>
         <div class="cd-promo-row">
-          <input type="text" id="cd-promo-input" class="field-input cd-promo-input" data-i18n-placeholder="cartDrawer.promoPlaceholder" placeholder="OLIVIA15, BEMVINDO15, or FREESHIP" autocomplete="off">
+          <input type="text" id="cd-promo-input" class="field-input cd-promo-input" data-i18n-placeholder="cartDrawer.promoPlaceholder" placeholder="OLIVIA15 or FREESHIP" autocomplete="off">
           <button type="submit" class="btn btn--cream cd-promo-apply" id="cd-promo-apply-btn" data-i18n="cartDrawer.promoApplyBtn">APPLY</button>
         </div>
         <p class="cd-promo-feedback" id="cd-promo-feedback" aria-live="polite"></p>
@@ -627,7 +653,7 @@
   <div id="impact-modal" class="impact-modal" role="dialog" aria-modal="true" aria-labelledby="impact-modal-title" aria-hidden="true" hidden>
     <div class="impact-modal-backdrop" data-action="close-impact"></div>
     <div class="impact-modal-dialog">
-      <button type="button" class="impact-close-btn" id="impact-close-btn" data-action="close-impact" data-i18n-aria="modal.closeAria" aria-label="Close impact tracker">
+      <button type="button" class="impact-close-btn" id="impact-close-btn" data-action="close-impact" data-i18n-aria="impact.closeAria" aria-label="Close impact tracker">
         <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
       </button>
       <div class="impact-modal-header">
@@ -641,7 +667,7 @@
   <div id="roasting-modal" class="impact-modal" role="dialog" aria-modal="true" aria-labelledby="roasting-modal-title" aria-hidden="true" hidden>
     <div class="impact-modal-backdrop" data-action="close-roasting"></div>
     <div class="impact-modal-dialog">
-      <button type="button" class="impact-close-btn" id="roasting-close-btn" data-action="close-roasting" data-i18n-aria="modal.closeAria" aria-label="Close zero waste details">
+      <button type="button" class="impact-close-btn" id="roasting-close-btn" data-action="close-roasting" data-i18n-aria="impact.roastingCloseAria" aria-label="Close zero waste details">
         <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
       </button>
       <div class="impact-modal-header">
@@ -655,7 +681,7 @@
   <div id="community-modal" class="impact-modal" role="dialog" aria-modal="true" aria-labelledby="community-modal-title" aria-hidden="true" hidden>
     <div class="impact-modal-backdrop" data-action="close-community"></div>
     <div class="impact-modal-dialog">
-      <button type="button" class="impact-close-btn" id="community-close-btn" data-action="close-community" data-i18n-aria="modal.closeAria" aria-label="Close community impact">
+      <button type="button" class="impact-close-btn" id="community-close-btn" data-action="close-community" data-i18n-aria="impact.communityCloseAria" aria-label="Close community impact">
         <img src="assets/icon-close-dark.svg" width="24" height="24" alt="">
       </button>
       <div class="impact-modal-header">

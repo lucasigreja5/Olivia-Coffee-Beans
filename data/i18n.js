@@ -62,10 +62,24 @@
         quiz: 'COFFEE QUIZ',
         caseStudy: 'CASE STUDY',
         cart: 'CART',
+        mainNavAria: 'Primary Navigation',
+        mobileNavAria: 'Mobile Menu Links',
+        mobileDrawerAria: 'Mobile Navigation',
+        footerNavAria: 'Footer navigation',
         openMenuAria: 'Open navigation menu',
         closeMenuAria: 'Close navigation menu',
         openCartAria: 'Open shopping cart drawer',
         homeAria: 'Olívia Coffee Beans Home'
+      },
+      home: {
+        reviewsTablistAria: 'Customer reviews'
+      },
+      alt: {
+        benefits: 'Aerial view of Olívia Coffee Beans solar coffee farm',
+        storyHero: 'Solar-powered small-batch coffee roasting',
+        storyFarm: 'Coffee farmer hands sorting ripe red and golden coffee cherries into a woven basket',
+        storyRoasting: 'Compostable kraft coffee pouches beside freshly roasted beans in a solar-powered roastery',
+        storyCommunity: 'Brazilian coffee farming family smiling in a sunlit Minas Gerais hillside grove'
       },
       hero: {
         line1: 'ECO-FIRST',
@@ -143,7 +157,7 @@
         exploreHeading: 'Explore',
         commitmentsHeading: 'Commitments',
         promoHint: 'Welcome codes: OLIVIA15 / BEMVINDO15 (15% off) or FREESHIP',
-        version: 'Olívia Coffee Beans v0.6.1',
+        version: 'Olívia Coffee Beans v0.7',
         copyright: '© 2026 Olívia Coffee Beans. All rights reserved.',
         demoNote: 'Interactive storefront experience — no real charges are processed.'
       },
@@ -191,6 +205,8 @@
         quantityLabel: 'Quantity',
         decreaseQtyAria: 'Decrease quantity',
         increaseQtyAria: 'Increase quantity',
+        decreaseMonthsAria: 'Decrease months',
+        increaseMonthsAria: 'Increase months',
         unitPriceLabel: 'Unit Price',
         lineTotalLabel: 'Item Total',
         addToCartBtn: 'ADD TO CART',
@@ -209,9 +225,11 @@
         removeItemAria: 'Remove item from cart',
         removeBtn: 'Remove',
         promoLabel: 'Promo Code',
-        promoPlaceholder: 'OLIVIA15, BEMVINDO15, or FREESHIP',
+        promoPlaceholder: 'OLIVIA15 or FREESHIP',
         promoApplyBtn: 'APPLY',
+        applyBtn: 'APPLY',
         promoRemoveBtn: 'Remove',
+        removePromoBtn: 'Remove',
         promoEmptyError: 'Enter a promo code first.',
         promoInvalidError: 'Code not recognized. Try OLIVIA15, BEMVINDO15, or FREESHIP.',
         promoAppliedPrefix: 'Applied:',
@@ -223,6 +241,8 @@
         continueBtn: 'Continue Shopping'
       },
       features: {
+        sectionAria: 'Product Features and Commitments',
+        chaptersAria: 'Our 3 Commitments in Action',
         band1Heading: 'BREWING SOCIAL EQUITY',
         band1Body: 'We bridge the gap between premium quality and ethical responsibility. By bypassing middlemen and using regenerative farming, we ensure every bean is 100% traceable and carbon-neutral. It’s a high-end coffee designed for those who refuse to compromise on taste or the planet’s future.',
         band1Subheading: 'LEARN MORE ABOUT OUR 3 COMMITMENTS',
@@ -257,7 +277,7 @@
         emailLabel: 'Email',
         emailPlaceholder: 'name.surname@email.com',
         addressLabel: 'Shipping Address',
-        addressPlaceholder: 'Street, number, city, and postal code',
+        addressPlaceholder: 'Street, number, city, postal code',
         cardNameLabel: 'Name on Credit Card',
         cardNamePlaceholder: 'Name Surname',
         cardNumberLabel: 'Card Number',
@@ -283,6 +303,7 @@
         emptyCart: 'Please add at least one coffee bag to your cart before purchasing.'
       },
       confirmation: {
+        closeAria: 'Close order confirmation',
         title: 'CONGRATULATIONS!',
         subtitle: 'Your order is already on the way!',
         receiptHeading: 'Order Receipt',
@@ -324,11 +345,15 @@
         recommendedCadenceLabel: 'Delivery',
         whyMatchLabel: 'Why this fits you',
         addMatchBtn: 'ADD MATCH TO CART',
+        customizeBtn: 'CONFIGURE BAG',
         openConfiguratorBtn: 'Customize Further',
         addedFeedback: 'Your quiz match was added to the cart!',
         heroTriggerBtn: 'TAKE THE 30-SEC COFFEE QUIZ'
       },
       impact: {
+        closeAria: 'Close impact tracker',
+        roastingCloseAria: 'Close zero waste details',
+        communityCloseAria: 'Close community impact',
         eyebrow: 'TRANSPARENT LOT DOSSIER',
         title: 'SEED-TO-CUP IMPACT TRACKER',
         subtitle: 'Inspect the exact farm origin, price split, clean water liters, and rural school hours funded by every bag.',
@@ -365,6 +390,10 @@
         wagePremiumLabel: 'Wage Premium',
         calculatorTitle: 'Simulate Your Annual Household Impact',
         calculatorBagsLabel: 'Bags per year',
+        bagsPerYearValuetext: '{n} bags per year',
+        prevLotAria: 'Previous lot',
+        nextLotAria: 'Next lot',
+        selectLotAria: 'View {name}',
         calculatorSummaryPrefix: 'Your annual order funds',
         shopThisLotBtn: 'SHOP THIS LOT'
       },
@@ -449,10 +478,24 @@
         quiz: 'QUIZ DO CAFÉ',
         caseStudy: 'ESTUDO DE CASO',
         cart: 'CARRINHO',
+        mainNavAria: 'Navegação Principal',
+        mobileNavAria: 'Links do Menu Móvel',
+        mobileDrawerAria: 'Navegação Móvel',
+        footerNavAria: 'Navegação do rodapé',
         openMenuAria: 'Abrir menu de navegação',
         closeMenuAria: 'Fechar menu de navegação',
         openCartAria: 'Abrir gaveta do carrinho',
         homeAria: 'Olívia Coffee Beans Início'
+      },
+      home: {
+        reviewsTablistAria: 'Avaliações de clientes'
+      },
+      alt: {
+        benefits: 'Vista aérea da fazenda de café com energia solar da Olívia Coffee Beans',
+        storyHero: 'Torrefação de café em pequenos lotes movida a energia solar',
+        storyFarm: 'Mãos de cafeicultor selecionando grãos maduros vermelhos e amarelos em um cesto trançado',
+        storyRoasting: 'Embalagens kraft compostáveis ao lado de grãos recém-torrados em torrefação solar',
+        storyCommunity: 'Família produtora de café brasileiro sorrindo em lavoura ensolarada em Minas Gerais'
       },
       hero: {
         line1: 'ECO-FIRST',
@@ -530,7 +573,7 @@
         exploreHeading: 'Explorar',
         commitmentsHeading: 'Compromissos',
         promoHint: 'Cupons de boas-vindas: BEMVINDO15 / OLIVIA15 (15% OFF) ou FREESHIP',
-        version: 'Olívia Coffee Beans v0.6.1',
+        version: 'Olívia Coffee Beans v0.7',
         copyright: '© 2026 Olívia Coffee Beans. Todos os direitos reservados.',
         demoNote: 'Loja interativa de demonstração — nenhuma cobrança real é efetuada.'
       },
@@ -578,6 +621,8 @@
         quantityLabel: 'Quantidade',
         decreaseQtyAria: 'Diminuir quantidade',
         increaseQtyAria: 'Aumentar quantidade',
+        decreaseMonthsAria: 'Diminuir meses',
+        increaseMonthsAria: 'Aumentar meses',
         unitPriceLabel: 'Preço Unitário',
         lineTotalLabel: 'Total do Item',
         addToCartBtn: 'ADICIONAR AO CARRINHO',
@@ -596,9 +641,11 @@
         removeItemAria: 'Remover item do carrinho',
         removeBtn: 'Remover',
         promoLabel: 'Cupom de Desconto',
-        promoPlaceholder: 'BEMVINDO15, OLIVIA15 ou FREESHIP',
+        promoPlaceholder: 'BEMVINDO15 ou FREESHIP',
         promoApplyBtn: 'APLICAR',
+        applyBtn: 'APLICAR',
         promoRemoveBtn: 'Remover',
+        removePromoBtn: 'Remover',
         promoEmptyError: 'Digite um cupom antes de aplicar.',
         promoInvalidError: 'Cupom inválido. Tente BEMVINDO15, OLIVIA15 ou FREESHIP.',
         promoAppliedPrefix: 'Aplicado:',
@@ -610,6 +657,8 @@
         continueBtn: 'Continuar Comprando'
       },
       features: {
+        sectionAria: 'Diferenciais e Compromissos',
+        chaptersAria: 'Nossos 3 Compromissos na Prática',
         band1Heading: 'COANDO EQUIDADE SOCIAL',
         band1Body: 'Unimos qualidade excepcional e responsabilidade ética. Ao eliminar intermediários e adotar agricultura regenerativa, garantimos grãos 100% rastreáveis e carbono neutro. Um café especial criado para quem não abre mão do sabor nem do futuro do planeta.',
         band1Subheading: 'CONHEÇA NOSSOS 3 COMPROMISSOS',
@@ -625,8 +674,6 @@
         band4Heading: 'PESSOAS ACIMA DO LUCRO',
         band4Body: 'Parte de cada venda financia escolas e projetos de água limpa em nossas regiões produtoras. Seu café ajuda a construir um futuro melhor.',
         openCommunityBtn: 'EXPLORAR IMPACTO SOCIAL',
-        band4Heading: 'PESSOAS ACIMA DO LUCRO',
-        band4Body: 'Parte de cada venda financia escolas e projetos de água tratada nas nossas regiões produtoras. O seu café ajuda a construir um futuro melhor.',
         toastTitle: 'ADICIONADO AO CARRINHO!',
         toastDismissAria: 'Fechar notificação',
         addToCartBtn: 'ADICIONAR AO CARRINHO',
@@ -672,6 +719,7 @@
         emptyCart: 'Adicione pelo menos um pacote de café ao carrinho antes de comprar.'
       },
       confirmation: {
+        closeAria: 'Fechar confirmação do pedido',
         title: 'PARABÉNS!',
         subtitle: 'Seu pedido já está a caminho!',
         receiptHeading: 'Recibo do Pedido',
@@ -713,11 +761,15 @@
         recommendedCadenceLabel: 'Entrega',
         whyMatchLabel: 'Por que combina com você',
         addMatchBtn: 'ADICIONAR SELEÇÃO AO CARRINHO',
+        customizeBtn: 'PERSONALIZAR PACOTE',
         openConfiguratorBtn: 'Personalizar Mais',
         addedFeedback: 'Sua seleção do quiz foi adicionada ao carrinho!',
         heroTriggerBtn: 'FAZER QUIZ DO CAFÉ (30 SEG)'
       },
       impact: {
+        closeAria: 'Fechar rastreador de impacto',
+        roastingCloseAria: 'Fechar detalhes de torra limpa',
+        communityCloseAria: 'Fechar impacto social',
         eyebrow: 'DOSSIÊ TRANSPARENTE DO LOTE',
         title: 'RASTREADOR DE IMPACTO DA FAZENDA À XÍCARA',
         subtitle: 'Veja a fazenda exata de origem, divisão do preço, litros de água limpa e horas escolares financiadas por pacote.',
@@ -754,6 +806,10 @@
         wagePremiumLabel: 'Prêmio ao Produtor',
         calculatorTitle: 'Simule Seu Impacto Anual em Casa',
         calculatorBagsLabel: 'Pacotes por ano',
+        bagsPerYearValuetext: '{n} pacotes por ano',
+        prevLotAria: 'Lote anterior',
+        nextLotAria: 'Próximo lote',
+        selectLotAria: 'Ver {name}',
         calculatorSummaryPrefix: 'Seu consumo anual financia',
         shopThisLotBtn: 'COMPRAR ESTE LOTE'
       },

@@ -126,6 +126,13 @@
   var checkoutItemsList = document.getElementById('checkout-items-list');
   var checkoutEmptyNotice = document.getElementById('checkout-empty-notice');
   var checkoutBreakdown = document.getElementById('checkout-breakdown');
+  var checkoutPromoWrap = document.getElementById('checkout-promo-wrap');
+  var checkoutPromoForm = document.getElementById('checkout-promo-form');
+  var checkoutPromoInput = document.getElementById('checkout-promo-input');
+  var checkoutPromoFeedback = document.getElementById('checkout-promo-feedback');
+  var checkoutPromoActive = document.getElementById('checkout-promo-active');
+  var checkoutPromoChip = document.getElementById('checkout-promo-chip');
+  var checkoutPromoRemoveBtn = document.getElementById('checkout-promo-remove-btn');
   var checkoutSubtotal = document.getElementById('checkout-subtotal');
   var checkoutDiscountRow = document.getElementById('checkout-discount-row');
   var checkoutDiscount = document.getElementById('checkout-discount');
@@ -165,27 +172,32 @@
       .replace(/'/g, '&#39;');
   }
 
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   function setOdometerValue(el, valueStr) {
     if (!el) return;
     var str = String(valueStr == null ? '0' : valueStr);
+    el.removeAttribute('aria-label');
     if (!/[0-9]/.test(str)) {
       delete el.dataset.odoShape;
       el.classList.remove('ocb-odo');
-      el.removeAttribute('aria-label');
       el.textContent = str;
       return;
     }
 
     el.classList.add('ocb-odo');
-    el.setAttribute('aria-label', str);
 
     var chars = str.split('');
     var existingShape = el.dataset.odoShape || '';
     var nextShape = chars.map(function (c) { return /[0-9]/.test(c) ? 'd' : c; }).join('');
+    var srEl = el.querySelector('[data-odo-sr]');
+    var visualEl = el.querySelector('.ocb-odo-visual');
 
-    if (existingShape !== nextShape) {
+    if (existingShape !== nextShape || !srEl || !visualEl) {
       el.dataset.odoShape = nextShape;
-      el.innerHTML = chars.map(function (c, idx) {
+      var visualHtml = chars.map(function (c, idx) {
         if (!/[0-9]/.test(c)) {
           return '<span class="ocb-odo-static">' + escapeHtml(c) + '</span>';
         }
@@ -199,9 +211,17 @@
         );
       }).join('');
 
+      el.innerHTML =
+        '<span class="sr-only" data-odo-sr="1"></span>' +
+        '<span class="ocb-odo-visual" aria-hidden="true">' + visualHtml + '</span>';
+
+      srEl = el.querySelector('[data-odo-sr]');
+      if (srEl) srEl.textContent = str;
+
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          var tracks = el.querySelectorAll('.ocb-odo-track');
+          var vEl = el.querySelector('.ocb-odo-visual') || el;
+          var tracks = vEl.querySelectorAll('.ocb-odo-track');
           var tIdx = 0;
           chars.forEach(function (c) {
             if (/[0-9]/.test(c) && tracks[tIdx]) {
@@ -214,7 +234,8 @@
       return;
     }
 
-    var tracks = el.querySelectorAll('.ocb-odo-track');
+    srEl.textContent = str;
+    var tracks = visualEl.querySelectorAll('.ocb-odo-track');
     var tIdx = 0;
     chars.forEach(function (c) {
       if (/[0-9]/.test(c) && tracks[tIdx]) {
@@ -466,7 +487,7 @@
             return {
               productId: p.id,
               sizeId: p.fixedSize ? p.defaultSize : (item.sizeId || p.defaultSize || '250g'),
-              grindId: item.grindId || 'espresso',
+              grindId: item.grindId || 'whole-bean',
               cadenceId: item.cadenceId || 'one-time',
               qty: Math.min(99, Math.max(1, parseInt(item.qty, 10) || 1))
             };
@@ -488,7 +509,7 @@
       state.cart.push({
         productId: 'starter-pack',
         sizeId: '250g',
-        grindId: 'espresso',
+        grindId: 'whole-bean',
         cadenceId: 'one-time',
         qty: 1
       });
@@ -504,7 +525,7 @@
     if (!product) return null;
 
     var resolvedSize = product.fixedSize ? product.defaultSize : (sizeId || product.defaultSize || '250g');
-    var resolvedGrind = grindId || 'espresso';
+    var resolvedGrind = grindId || 'whole-bean';
     var resolvedCadence = cadenceId || 'one-time';
     var addQty = Math.max(1, parseInt(qty, 10) || 1);
 
@@ -629,7 +650,7 @@
       var roastsEl = document.getElementById('featured-roasts');
       if (roastsEl) {
         requestAnimationFrame(function () {
-          roastsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          roastsEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
         });
       }
     } else {
@@ -648,28 +669,200 @@
   });
 
   // --------------------------------------------------------------------------
+  // Shared Overlay Manager (Focus Trap, Inert, Scroll Lock, Focus Restore)
+  // --------------------------------------------------------------------------
+  var activeDialogStack = [];
+  var FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'area[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    'summary',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(',');
+
+  function isElementVisible(el) {
+    if (!el || !el.isConnected) return false;
+    if (el.hidden) return false;
+    if (el.closest('[hidden], [inert]')) return false;
+    var style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    return el.getClientRects().length > 0;
+  }
+
+  function isElementFocusable(el) {
+    if (!isElementVisible(el)) return false;
+    if (el === document.body || el === document.documentElement) return false;
+    if (el.disabled) return false;
+    if (typeof el.tabIndex === 'number' && el.tabIndex >= 0) return true;
+    var ti = el.getAttribute('tabindex');
+    return ti !== null && ti !== '' && !isNaN(Number(ti));
+  }
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    var nodes = container.querySelectorAll(FOCUSABLE_SELECTOR);
+    var out = [];
+    for (var i = 0; i < nodes.length; i += 1) {
+      if (isElementFocusable(nodes[i])) {
+        out.push(nodes[i]);
+      }
+    }
+    return out;
+  }
+
+  function focusElementSafely(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch (_) {
+      el.focus();
+    }
+  }
+
+  function syncDialogBackgroundState() {
+    var topEntry = activeDialogStack.length ? activeDialogStack[activeDialogStack.length - 1] : null;
+    var hasOpen = Boolean(topEntry);
+
+    ['site-header', 'app-main', 'site-footer'].forEach(function (id) {
+      var lm = document.getElementById(id);
+      if (!lm) return;
+      var containsTop = Boolean(topEntry && topEntry.el && lm.contains(topEntry.el));
+      lm.inert = hasOpen && !containsTop;
+    });
+
+    for (var i = 0; i < activeDialogStack.length; i += 1) {
+      var entry = activeDialogStack[i];
+      if (entry && entry.el) {
+        entry.el.inert = i !== activeDialogStack.length - 1;
+      }
+    }
+
+    document.documentElement.classList.toggle('ocb-scroll-locked', hasOpen);
+    document.body.classList.toggle('ocb-scroll-locked', hasOpen);
+  }
+
+  function activateDialog(overlayEl, initialFocusTarget, onRequestClose) {
+    if (!overlayEl) return;
+
+    var existingIdx = -1;
+    for (var i = 0; i < activeDialogStack.length; i += 1) {
+      if (activeDialogStack[i].el === overlayEl) {
+        existingIdx = i;
+        break;
+      }
+    }
+
+    var restoreEl = null;
+    if (existingIdx !== -1) {
+      restoreEl = activeDialogStack[existingIdx].restoreEl;
+      activeDialogStack.splice(existingIdx, 1);
+    } else {
+      var curActive = document.activeElement;
+      if (curActive && curActive !== document.body && curActive !== document.documentElement && !overlayEl.contains(curActive)) {
+        restoreEl = curActive;
+      }
+    }
+
+    overlayEl.hidden = false;
+    overlayEl.setAttribute('aria-hidden', 'false');
+    overlayEl.inert = false;
+
+    activeDialogStack.push({
+      el: overlayEl,
+      restoreEl: restoreEl,
+      onRequestClose: onRequestClose || null
+    });
+
+    syncDialogBackgroundState();
+
+    if (!overlayEl.contains(document.activeElement)) {
+      var target = (initialFocusTarget && isElementFocusable(initialFocusTarget))
+        ? initialFocusTarget
+        : null;
+      if (!target) {
+        var focusables = getFocusableElements(overlayEl);
+        if (focusables.length > 0) target = focusables[0];
+      }
+      if (target) {
+        focusElementSafely(target);
+      } else {
+        if (!overlayEl.hasAttribute('tabindex')) {
+          overlayEl.setAttribute('tabindex', '-1');
+        }
+        focusElementSafely(overlayEl);
+      }
+    }
+  }
+
+  function deactivateDialog(overlayEl) {
+    if (!overlayEl) return;
+
+    var removedEntry = null;
+    for (var i = activeDialogStack.length - 1; i >= 0; i -= 1) {
+      if (activeDialogStack[i].el === overlayEl) {
+        removedEntry = activeDialogStack.splice(i, 1)[0];
+        break;
+      }
+    }
+
+    overlayEl.hidden = true;
+    overlayEl.setAttribute('aria-hidden', 'true');
+    overlayEl.inert = false;
+
+    syncDialogBackgroundState();
+
+    if (activeDialogStack.length > 0) {
+      var nextTop = activeDialogStack[activeDialogStack.length - 1];
+      if (nextTop && nextTop.el && !nextTop.el.contains(document.activeElement)) {
+        var nextFocusables = getFocusableElements(nextTop.el);
+        if (nextFocusables.length > 0) {
+          focusElementSafely(nextFocusables[0]);
+        }
+      }
+      return;
+    }
+
+    var restoreEl = removedEntry && removedEntry.restoreEl;
+    if (restoreEl && restoreEl.isConnected && isElementFocusable(restoreEl)) {
+      focusElementSafely(restoreEl);
+    } else if (restoreEl && restoreEl.closest && restoreEl.closest('#view-cart') && checkoutEmptyNotice && !checkoutEmptyNotice.hidden) {
+      var emptyCta = checkoutEmptyNotice.querySelector('a, button');
+      if (emptyCta && isElementFocusable(emptyCta)) {
+        focusElementSafely(emptyCta);
+      }
+    }
+  }
+
+  // --------------------------------------------------------------------------
   // Drawers & Modals
   // --------------------------------------------------------------------------
   function openMobileDrawer() {
-    mobileDrawer.classList.add('is-open');
-    mobileDrawer.setAttribute('aria-hidden', 'false');
+    if (!mobileDrawer) return;
+    mobileDrawer.hidden = false;
     drawerBackdrop.hidden = false;
-    requestAnimationFrame(function () {
-      drawerBackdrop.classList.add('is-open');
-    });
+    void mobileDrawer.offsetWidth;
+    mobileDrawer.classList.add('is-open');
+    drawerBackdrop.classList.add('is-open');
     mobileMenuBtn.setAttribute('aria-expanded', 'true');
+    activateDialog(mobileDrawer, drawerCloseBtn, closeMobileDrawer);
   }
 
   function closeMobileDrawer() {
+    if (!mobileDrawer) return;
+    var wasOpen = !mobileDrawer.hidden || mobileDrawer.classList.contains('is-open');
     mobileDrawer.classList.remove('is-open');
-    mobileDrawer.setAttribute('aria-hidden', 'true');
     drawerBackdrop.classList.remove('is-open');
-    setTimeout(function () {
-      if (!mobileDrawer.classList.contains('is-open')) {
-        drawerBackdrop.hidden = true;
-      }
-    }, 260);
+    drawerBackdrop.hidden = true;
     mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    if (wasOpen) {
+      deactivateDialog(mobileDrawer);
+    } else {
+      mobileDrawer.hidden = true;
+      mobileDrawer.setAttribute('aria-hidden', 'true');
+    }
   }
 
   function openCartDrawer() {
@@ -677,28 +870,18 @@
     renderCartDrawer();
     cartDrawer.hidden = false;
     cartDrawerBackdrop.hidden = false;
-    requestAnimationFrame(function () {
-      cartDrawer.classList.add('is-open');
-      cartDrawerBackdrop.classList.add('is-open');
-    });
-    cartDrawer.setAttribute('aria-hidden', 'false');
-    var closeBtn = document.getElementById('cd-close-btn');
-    if (closeBtn) {
-      setTimeout(function () { closeBtn.focus(); }, 60);
-    }
+    void cartDrawer.offsetWidth;
+    cartDrawer.classList.add('is-open');
+    cartDrawerBackdrop.classList.add('is-open');
+    activateDialog(cartDrawer, document.getElementById('cd-close-btn'), closeCartDrawer);
   }
 
   function closeCartDrawer() {
-    if (cartDrawer.hidden) return;
+    if (!cartDrawer || cartDrawer.hidden) return;
     cartDrawer.classList.remove('is-open');
     cartDrawerBackdrop.classList.remove('is-open');
-    cartDrawer.setAttribute('aria-hidden', 'true');
-    setTimeout(function () {
-      if (!cartDrawer.classList.contains('is-open')) {
-        cartDrawer.hidden = true;
-        cartDrawerBackdrop.hidden = true;
-      }
-    }, 260);
+    cartDrawerBackdrop.hidden = true;
+    deactivateDialog(cartDrawer);
   }
 
   function openProductModal(productId) {
@@ -717,18 +900,12 @@
     }
 
     renderProductModal();
-    productModal.hidden = false;
-    productModal.setAttribute('aria-hidden', 'false');
-    var closeBtn = document.getElementById('pm-close-btn');
-    if (closeBtn) {
-      setTimeout(function () { closeBtn.focus(); }, 40);
-    }
+    activateDialog(productModal, document.getElementById('pm-close-btn'), closeProductModal);
   }
 
   function closeProductModal() {
-    if (productModal.hidden) return;
-    productModal.hidden = true;
-    productModal.setAttribute('aria-hidden', 'true');
+    if (!productModal || productModal.hidden) return;
+    deactivateDialog(productModal);
     state.modal.productId = null;
   }
 
@@ -872,19 +1049,29 @@
 
   function syncBenefitsPillar(index) {
     var idx = Number(index);
-    if (isNaN(idx) || idx < -1 || idx > 2) idx = 0;
+    if (isNaN(idx) || idx < -1) idx = -1;
     state.activePillarIndex = idx;
 
     if (benefitsAccordion) {
-      benefitsAccordion.querySelectorAll('.benefit-item[data-pillar]').forEach(function (item) {
-        var active = idx !== -1 && Number(item.dataset.pillar) === idx;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-expanded', String(active));
+      benefitsAccordion.querySelectorAll('.benefit-item[aria-controls], .benefit-item[data-pillar]').forEach(function (item, i) {
+        var pillarIdx = item.dataset.pillar !== undefined ? Number(item.dataset.pillar) : i;
+        var expanded = idx !== -1 && pillarIdx === idx;
+        item.classList.toggle('is-active', expanded);
+        item.setAttribute('aria-expanded', String(expanded));
+
+        var controlsId = item.getAttribute('aria-controls');
+        var panel = controlsId
+          ? document.getElementById(controlsId)
+          : (item.closest('.benefit-entry') && item.closest('.benefit-entry').querySelector('.benefit-panel'));
+        if (panel) {
+          panel.hidden = !expanded;
+          panel.classList.toggle('is-open', expanded);
+        }
       });
     }
 
     if (benefitsLiveStat) {
-      var statIdx = idx === -1 ? 0 : idx;
+      var statIdx = idx === -1 ? 0 : Math.min(2, Math.max(0, idx));
       var fallbackStats = ['35–42% ABOVE FAIR TRADE', '100% SOLAR ROASTED', '5% RURAL COMMUNITY FUND'];
       benefitsLiveStat.textContent = t('valueProps.stat' + (statIdx + 1), fallbackStats[statIdx]);
     }
@@ -892,10 +1079,12 @@
 
   if (benefitsAccordion) {
     benefitsAccordion.addEventListener('click', function (e) {
-      var item = e.target.closest('.benefit-item[data-pillar]');
+      var item = e.target.closest('.benefit-item[aria-controls], .benefit-item[data-pillar]');
       if (!item) return;
-      var clickedIdx = Number(item.dataset.pillar);
-      var nextIdx = (state.activePillarIndex === clickedIdx && item.classList.contains('is-active')) ? -1 : clickedIdx;
+      var items = Array.prototype.slice.call(benefitsAccordion.querySelectorAll('.benefit-item[aria-controls], .benefit-item[data-pillar]'));
+      var clickedIdx = item.dataset.pillar !== undefined ? Number(item.dataset.pillar) : items.indexOf(item);
+      var isCurrentlyExpanded = item.getAttribute('aria-expanded') === 'true';
+      var nextIdx = isCurrentlyExpanded ? -1 : clickedIdx;
       syncBenefitsPillar(nextIdx);
     });
   }
@@ -963,7 +1152,7 @@
       '</div>';
   }
 
-  function renderReviews() {
+  function renderTestimonials() {
     if (!reviewsGrid) return;
     var reviews = CATALOG.reviews || [];
     if (!reviews.length) return;
@@ -973,32 +1162,49 @@
     state.activeReviewIndex = activeIdx;
 
     var active = reviews[activeIdx];
+    var activeTabId = 'review-tab-' + (active.id || activeIdx);
     var ratingAria = t('reviews.ratingAria', '5 out of 5 stars');
+    var tablistAria = t('home.reviewsTablistAria', t('reviews.tablistAria', 'Customer testimonials'));
     var starsHtml = buildStarsHtml(Number(active.rating || 5));
 
-    var tabsHtml = reviews.map(function (r, idx) {
-      var isSelected = idx === activeIdx;
-      var initials = getAuthorInitials(r.author);
-      var avatarHtml = r.avatar
-        ? '<span class="review-tab-avatar"><img src="' + escapeHtml(r.avatar) + '" alt="' + escapeHtml(r.author || '') + '" loading="lazy"></span>'
-        : '<span class="review-tab-avatar" aria-hidden="true">' + escapeHtml(initials) + '</span>';
+    var showcase = reviewsGrid.querySelector('.review-showcase');
+    if (!showcase || reviewsGrid.dataset.lang !== state.lang) {
+      reviewsGrid.dataset.lang = state.lang;
+      var tabsHtml = reviews.map(function (r, idx) {
+        var isSelected = idx === activeIdx;
+        var tabId = 'review-tab-' + (r.id || idx);
+        var initials = getAuthorInitials(r.author);
+        var avatarHtml = r.avatar
+          ? '<span class="review-tab-avatar"><img src="' + escapeHtml(r.avatar) + '" alt="' + escapeHtml(r.author || '') + '" loading="lazy"></span>'
+          : '<span class="review-tab-avatar" aria-hidden="true">' + escapeHtml(initials) + '</span>';
 
-      return (
-        '<button type="button" class="review-tab-pill' + (isSelected ? ' is-active' : '') + '" ' +
-        'role="tab" aria-selected="' + String(isSelected) + '" data-review-index="' + idx + '">' +
-          avatarHtml +
-          '<span class="review-tab-text">' +
-            '<span class="review-tab-name">' + escapeHtml(r.author) + '</span>' +
-            '<span class="review-tab-loc">' + escapeHtml(r.location) + '</span>' +
-          '</span>' +
-        '</button>'
-      );
-    }).join('');
+        return (
+          '<button type="button" class="review-tab review-tab-pill' + (isSelected ? ' is-active' : '') + '" ' +
+          'role="tab" id="' + escapeHtml(tabId) + '" aria-selected="' + String(isSelected) + '" aria-controls="review-tabpanel" tabindex="' + (isSelected ? '0' : '-1') + '" data-review-index="' + idx + '">' +
+            avatarHtml +
+            '<span class="review-tab-text">' +
+              '<span class="review-tab-name">' + escapeHtml(r.author) + '</span>' +
+              '<span class="review-tab-loc">' + escapeHtml(r.location) + '</span>' +
+            '</span>' +
+          '</button>'
+        );
+      }).join('');
 
-    reviewsGrid.innerHTML =
-      '<div class="review-stage" role="tabpanel">' +
+      reviewsGrid.innerHTML =
+        '<div class="review-showcase">' +
+          '<div class="review-stage" id="review-tabpanel" role="tabpanel" aria-labelledby="' + escapeHtml(activeTabId) + '"></div>' +
+          '<div class="review-switcher" role="tablist" aria-label="' + escapeHtml(tablistAria) + '">' +
+            tabsHtml +
+          '</div>' +
+        '</div>';
+    }
+
+    var stageEl = reviewsGrid.querySelector('.review-stage');
+    if (stageEl) {
+      stageEl.setAttribute('aria-labelledby', activeTabId);
+      stageEl.innerHTML =
         '<div class="review-stage-top">' +
-          '<div class="review-stage-rating" aria-label="' + escapeHtml(ratingAria) + '">' +
+          '<div class="review-stage-rating" role="img" aria-label="' + escapeHtml(ratingAria) + '">' +
             starsHtml +
             '<span class="review-stage-score">' + escapeHtml(Number(active.rating || 5).toFixed(1)) + '</span>' +
           '</div>' +
@@ -1012,21 +1218,54 @@
           (active.productId
             ? '<button type="button" class="btn btn--accent review-buy-btn" data-open-product="' + escapeHtml(active.productId) + '">' + escapeHtml(t('reviews.buyRoastBtn', 'BUY THIS ROAST')) + ' →</button>'
             : '') +
-        '</div>' +
-        '<div class="review-switcher" role="tablist" aria-label="Customer testimonials">' +
-          tabsHtml +
-        '</div>' +
-      '</div>';
+        '</div>';
+    }
+
+    reviewsGrid.querySelectorAll('.review-tab[role="tab"]').forEach(function (tabBtn, idx) {
+      var isSelected = idx === activeIdx;
+      tabBtn.classList.toggle('is-active', isSelected);
+      tabBtn.setAttribute('aria-selected', String(isSelected));
+      tabBtn.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
 
     initDtcRevealObserver();
   }
 
+  function renderReviews() {
+    renderTestimonials();
+  }
+
   if (reviewsGrid) {
     reviewsGrid.addEventListener('click', function (e) {
-      var btn = e.target.closest('.review-tab-pill[data-review-index]');
+      var btn = e.target.closest('.review-tab[data-review-index], .review-tab-pill[data-review-index]');
       if (!btn) return;
       state.activeReviewIndex = Number(btn.dataset.reviewIndex || 0);
-      renderReviews();
+      renderTestimonials();
+      focusElementSafely(btn);
+    });
+
+    reviewsGrid.addEventListener('keydown', function (e) {
+      var tab = e.target.closest('.review-tab[role="tab"]');
+      if (!tab) return;
+      var tabs = Array.prototype.slice.call(reviewsGrid.querySelectorAll('.review-tab[role="tab"]'));
+      if (!tabs.length) return;
+      var curIdx = tabs.indexOf(tab);
+      if (curIdx < 0) curIdx = 0;
+      var nextIdx = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        nextIdx = (curIdx + 1) % tabs.length;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        nextIdx = (curIdx - 1 + tabs.length) % tabs.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = tabs.length - 1;
+      }
+      if (nextIdx === -1) return;
+      e.preventDefault();
+      state.activeReviewIndex = nextIdx;
+      renderTestimonials();
+      focusElementSafely(tabs[nextIdx]);
     });
   }
 
@@ -1194,8 +1433,13 @@
           pmSizeSliderWrap.insertBefore(sliderStage, pmSizeSlider);
           sliderStage.insertBefore(pmSizeSlider, sliderStage.querySelector('.pm-slider-thumb-vis'));
         }
-        pmSizeSlider.max = String(Math.max(0, sizesList.length - 1));
+        var maxIdx = Math.max(0, sizesList.length - 1);
+        pmSizeSlider.min = '0';
+        pmSizeSlider.max = String(maxIdx);
         pmSizeSlider.value = String(activeSizeIdx);
+        pmSizeSlider.setAttribute('aria-valuemin', '0');
+        pmSizeSlider.setAttribute('aria-valuemax', String(maxIdx));
+        pmSizeSlider.setAttribute('aria-valuenow', String(activeSizeIdx));
         pmSizeSlider.style.setProperty('--slider-pct', pct + '%');
         if (pmSizeSliderWrap) {
           var fillEl = pmSizeSliderWrap.querySelector('.pm-slider-fill');
@@ -1395,6 +1639,26 @@
     drawerCartCount.hidden = totalQty <= 0;
   }
 
+  function renderPromoUI(totals) {
+    var hasPromo = Boolean(totals && totals.promo);
+    var promoText = hasPromo
+      ? (t('cartDrawer.promoAppliedPrefix', 'Applied:') + ' ' + totals.promo.code + ' — ' + pickLoc(totals.promo.label))
+      : '';
+
+    if (cdPromoChip && cdPromoChipText) {
+      cdPromoChip.hidden = !hasPromo;
+      cdPromoChipText.textContent = promoText;
+    }
+
+    if (checkoutPromoWrap) {
+      checkoutPromoWrap.hidden = state.cart.length === 0;
+    }
+    if (checkoutPromoActive && checkoutPromoChip) {
+      checkoutPromoActive.hidden = !hasPromo;
+      checkoutPromoChip.textContent = promoText;
+    }
+  }
+
   function renderCartDrawer() {
     var totals = calculateTotals();
     var hasItems = state.cart.length > 0;
@@ -1484,16 +1748,7 @@
       }).join('');
     }
 
-    // Promo chip
-    if (totals.promo) {
-      cdPromoChip.hidden = false;
-      cdPromoChipText.textContent =
-        t('cartDrawer.promoAppliedPrefix', 'Applied:') + ' ' +
-        totals.promo.code + ' — ' + pickLoc(totals.promo.label);
-    } else {
-      cdPromoChip.hidden = true;
-      cdPromoChipText.textContent = '';
-    }
+    renderPromoUI(totals);
 
     // Totals
     setOdometerValue(cdSubtotal, formatPrice(totals.subtotalUsd, totals.subtotalBrl, state.lang));
@@ -1526,6 +1781,7 @@
       var removeLabel = t('cartDrawer.removeBtn', 'Remove');
       var decAria = t('modal.decreaseQtyAria', 'Decrease quantity');
       var incAria = t('modal.increaseQtyAria', 'Increase quantity');
+      var qtyControlsAria = t('modal.quantityLabel', 'Quantity');
 
       checkoutItemsList.innerHTML = state.cart.map(function (item, idx) {
         var p = getProduct(item.productId);
@@ -1552,7 +1808,7 @@
                 escapeHtml(grindLabel) + ' · ' +
                 '<span class="checkout-cadence-pill' + (cadence.isSubscription ? ' is-sub' : '') + '">' + escapeHtml(cadenceLabel) + '</span>' +
               '</p>' +
-              '<div class="cart-qty-controls" aria-label="Quantity controls">' +
+              '<div class="cart-qty-controls" aria-label="' + escapeHtml(qtyControlsAria) + '">' +
                 '<button type="button" class="qty-btn" data-cart-dec="' + idx + '" aria-label="' + escapeHtml(decAria) + '">−</button>' +
                 '<span class="qty-value">' + item.qty + '</span>' +
                 '<button type="button" class="qty-btn" data-cart-inc="' + idx + '" aria-label="' + escapeHtml(incAria) + '">+</button>' +
@@ -1562,6 +1818,8 @@
         );
       }).join('');
     }
+
+    renderPromoUI(totals);
 
     setOdometerValue(checkoutSubtotal, formatPrice(totals.subtotalUsd, totals.subtotalBrl, state.lang));
     if (totals.discountUsd > 0 || totals.discountBrl > 0) {
@@ -1601,21 +1859,79 @@
     syncToastSubtitle();
   }
 
+  function recoverCartFocusAfterRemoval(removedIdx, inDrawer, inCheckout) {
+    if (!inDrawer && !inCheckout) return;
+
+    if (state.cart.length > 0) {
+      var targetIdx = Math.min(removedIdx, state.cart.length - 1);
+      var container = inDrawer ? cdItemsEl : checkoutItemsList;
+      var removeSelector = inDrawer ? '.cd-item-remove' : '.checkout-item-remove';
+      var nextBtn = container && (
+        container.querySelector(removeSelector + '[data-cart-remove="' + targetIdx + '"]') ||
+        container.querySelector(removeSelector)
+      );
+      if (nextBtn) {
+        focusElementSafely(nextBtn);
+      }
+      return;
+    }
+
+    if (inDrawer) {
+      if (cdBrowseBtn && isElementFocusable(cdBrowseBtn)) {
+        focusElementSafely(cdBrowseBtn);
+      } else {
+        var cdClose = document.getElementById('cd-close-btn');
+        if (cdClose) focusElementSafely(cdClose);
+      }
+    } else if (inCheckout && checkoutEmptyNotice) {
+      var emptyCta = checkoutEmptyNotice.querySelector('a, button');
+      if (emptyCta && isElementFocusable(emptyCta)) {
+        focusElementSafely(emptyCta);
+      }
+    }
+  }
+
+  function recoverCartQtyFocus(itemIdx, attrName, inDrawer, inCheckout) {
+    if (!inDrawer && !inCheckout) return;
+    var container = inDrawer ? cdItemsEl : checkoutItemsList;
+    var btn = container && container.querySelector('[' + attrName + '="' + itemIdx + '"]');
+    if (btn && isElementFocusable(btn)) {
+      focusElementSafely(btn);
+    }
+  }
+
   // Delegate cart item qty / remove clicks in both drawer and checkout
   document.addEventListener('click', function (e) {
     var decBtn = e.target.closest('[data-cart-dec]');
     if (decBtn) {
-      updateCartItemQty(parseInt(decBtn.dataset.cartDec, 10), -1);
+      var decIdx = parseInt(decBtn.dataset.cartDec, 10);
+      var decInDrawer = Boolean(decBtn.closest('#cart-drawer'));
+      var decInCheckout = Boolean(decBtn.closest('#checkout-items-list'));
+      var prevLen = state.cart.length;
+      updateCartItemQty(decIdx, -1);
+      if (state.cart.length < prevLen) {
+        recoverCartFocusAfterRemoval(decIdx, decInDrawer, decInCheckout);
+      } else {
+        recoverCartQtyFocus(decIdx, 'data-cart-dec', decInDrawer, decInCheckout);
+      }
       return;
     }
     var incBtn = e.target.closest('[data-cart-inc]');
     if (incBtn) {
-      updateCartItemQty(parseInt(incBtn.dataset.cartInc, 10), 1);
+      var incIdx = parseInt(incBtn.dataset.cartInc, 10);
+      var incInDrawer = Boolean(incBtn.closest('#cart-drawer'));
+      var incInCheckout = Boolean(incBtn.closest('#checkout-items-list'));
+      updateCartItemQty(incIdx, 1);
+      recoverCartQtyFocus(incIdx, 'data-cart-inc', incInDrawer, incInCheckout);
       return;
     }
     var remBtn = e.target.closest('[data-cart-remove]');
     if (remBtn) {
-      removeCartItem(parseInt(remBtn.dataset.cartRemove, 10));
+      var remIdx = parseInt(remBtn.dataset.cartRemove, 10);
+      var remInDrawer = Boolean(remBtn.closest('#cart-drawer'));
+      var remInCheckout = Boolean(remBtn.closest('#checkout-items-list'));
+      removeCartItem(remIdx);
+      recoverCartFocusAfterRemoval(remIdx, remInDrawer, remInCheckout);
       return;
     }
     var openProdBtn = e.target.closest('[data-open-product]');
@@ -1624,37 +1940,87 @@
     }
   });
 
-  // Promo form handlers
+  function clearPromoFeedbackState() {
+    [
+      [cdPromoInput, cdPromoFeedback, 'cd-promo-feedback'],
+      [checkoutPromoInput, checkoutPromoFeedback, 'checkout-promo-feedback']
+    ].forEach(function (pair) {
+      var inp = pair[0];
+      var fb = pair[1];
+      var baseClass = pair[2];
+      if (fb) {
+        fb.textContent = '';
+        fb.className = baseClass;
+      }
+      if (inp) {
+        inp.removeAttribute('aria-invalid');
+        if (fb && fb.id) {
+          inp.setAttribute('aria-describedby', fb.id);
+        }
+      }
+    });
+  }
+
+  function handlePromoSubmit(inputEl, feedbackEl, baseClass) {
+    if (!inputEl || !feedbackEl) return;
+    var raw = (inputEl.value || '').trim().toUpperCase();
+    if (!raw) {
+      feedbackEl.textContent = t('cartDrawer.promoEmptyError', 'Enter a promo code first.');
+      feedbackEl.className = baseClass + ' is-error';
+      inputEl.setAttribute('aria-invalid', 'true');
+      if (feedbackEl.id) inputEl.setAttribute('aria-describedby', feedbackEl.id);
+      return;
+    }
+    var promo = getPromo(raw);
+    if (!promo) {
+      feedbackEl.textContent = t('cartDrawer.promoInvalidError', 'Code not recognized. Try OLIVIA15, BEMVINDO15, or FREESHIP.');
+      feedbackEl.className = baseClass + ' is-error';
+      inputEl.setAttribute('aria-invalid', 'true');
+      if (feedbackEl.id) inputEl.setAttribute('aria-describedby', feedbackEl.id);
+      return;
+    }
+    state.promoCode = promo.code;
+    if (cdPromoInput) cdPromoInput.value = '';
+    if (checkoutPromoInput) checkoutPromoInput.value = '';
+    clearPromoFeedbackState();
+    saveState();
+    syncAllCartUI();
+  }
+
+  function handlePromoRemove(focusInputEl) {
+    state.promoCode = null;
+    clearPromoFeedbackState();
+    saveState();
+    syncAllCartUI();
+    if (focusInputEl && isElementFocusable(focusInputEl)) {
+      focusElementSafely(focusInputEl);
+    }
+  }
+
+  // Promo form handlers (Cart Drawer + Checkout)
   if (cdPromoForm) {
     cdPromoForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var raw = (cdPromoInput.value || '').trim().toUpperCase();
-      if (!raw) {
-        cdPromoFeedback.textContent = t('cartDrawer.promoEmptyError', 'Enter a promo code first.');
-        cdPromoFeedback.className = 'cd-promo-feedback is-error';
-        return;
-      }
-      var promo = getPromo(raw);
-      if (!promo) {
-        cdPromoFeedback.textContent = t('cartDrawer.promoInvalidError', 'Code not recognized. Try OLIVIA15, BEMVINDO15, or FREESHIP.');
-        cdPromoFeedback.className = 'cd-promo-feedback is-error';
-        return;
-      }
-      state.promoCode = promo.code;
-      cdPromoInput.value = '';
-      cdPromoFeedback.textContent = '';
-      cdPromoFeedback.className = 'cd-promo-feedback';
-      saveState();
-      syncAllCartUI();
+      handlePromoSubmit(cdPromoInput, cdPromoFeedback, 'cd-promo-feedback');
     });
   }
 
   if (cdPromoRemoveBtn) {
     cdPromoRemoveBtn.addEventListener('click', function () {
-      state.promoCode = null;
-      cdPromoFeedback.textContent = '';
-      saveState();
-      syncAllCartUI();
+      handlePromoRemove(cdPromoInput);
+    });
+  }
+
+  if (checkoutPromoForm) {
+    checkoutPromoForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      handlePromoSubmit(checkoutPromoInput, checkoutPromoFeedback, 'checkout-promo-feedback');
+    });
+  }
+
+  if (checkoutPromoRemoveBtn) {
+    checkoutPromoRemoveBtn.addEventListener('click', function () {
+      handlePromoRemove(checkoutPromoInput);
     });
   }
 
@@ -1706,7 +2072,7 @@
 
   if (addToCartBtn) {
     addToCartBtn.addEventListener('click', function () {
-      addToCart('starter-pack', '250g', 'espresso', 'one-time', 1);
+      addToCart('starter-pack', '250g', 'whole-bean', 'one-time', 1);
       showCartToast();
     });
   }
@@ -1767,7 +2133,7 @@
     if (scrollBtn) {
       var targetEl = document.getElementById(scrollBtn.dataset.scrollTarget);
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        targetEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
       }
     }
   });
@@ -1812,11 +2178,18 @@
       }
     });
 
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+      var val = t(el.dataset.i18nAlt);
+      if (typeof val === 'string' && val) {
+        el.setAttribute('alt', val);
+      }
+    });
+
     // Re-render dynamic blocks
     renderFeaturedProducts();
     syncBenefitsPillar(state.activePillarIndex);
     renderBrewGuide();
-    renderReviews();
+    renderTestimonials();
     renderFaqs();
     renderShopGrid();
     if (!productModal.hidden && state.modal.productId) {
@@ -1852,10 +2225,15 @@
     var wrapper = checkoutForm.querySelector('[data-field="' + fieldName + '"]');
     var errorEl = document.getElementById('error-' + fieldName);
     if (!wrapper || !errorEl) return;
+    var inputEl = wrapper.querySelector('input, select, textarea');
 
     wrapper.classList.toggle('is-valid', isValid);
     wrapper.classList.toggle('is-error', !isValid);
     errorEl.textContent = isValid ? '' : errorMsg;
+    if (inputEl) {
+      inputEl.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+      inputEl.setAttribute('aria-describedby', 'error-' + fieldName);
+    }
   }
 
   function validateEmail(value) {
@@ -2023,7 +2401,7 @@
         items: starter ? [{
           productId: starter.id,
           sizeId: '250g',
-          grindId: 'espresso',
+          grindId: 'whole-bean',
           cadenceId: 'one-time',
           qty: 1,
           lineUsd: starter.priceUsd,
@@ -2086,24 +2464,19 @@
   function openConfirmationModal(updateHash) {
     renderConfirmationReceipt();
     if (!confirmModal) return;
-    confirmModal.hidden = false;
-    confirmModal.setAttribute('aria-hidden', 'false');
     confirmModal.classList.add('is-open');
     if (updateHash && window.location.hash !== '#confirmation') {
       window.location.hash = '#confirmation';
     }
-    if (confirmCloseBtn) {
-      requestAnimationFrame(function () {
-        confirmCloseBtn.focus();
-      });
-    }
+    activateDialog(confirmModal, confirmCloseBtn, function () {
+      closeConfirmationModal(true);
+    });
   }
 
   function closeConfirmationModal(updateHashToCart) {
-    if (!confirmModal) return;
+    if (!confirmModal || confirmModal.hidden) return;
     confirmModal.classList.remove('is-open');
-    confirmModal.hidden = true;
-    confirmModal.setAttribute('aria-hidden', 'true');
+    deactivateDialog(confirmModal);
     if (updateHashToCart && window.location.hash === '#confirmation') {
       window.location.hash = '#cart';
     }
@@ -2124,34 +2497,83 @@
 
     if (firstInvalidIndex !== -1) {
       var invalidField = checkoutForm.querySelector('[data-field="' + fieldNames[firstInvalidIndex] + '"] input');
-      if (invalidField) invalidField.focus();
+      if (invalidField) {
+        invalidField.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        focusElementSafely(invalidField);
+      }
       return;
     }
 
     state.lastOrder = buildOrderRecord();
     state.cart = [];
     state.promoCode = null;
-    state.userEmptiedCart = false;
+    state.userEmptiedCart = true;
     saveState();
     syncAllCartUI();
+    clearPromoFeedbackState();
     checkoutForm.reset();
     checkoutForm.querySelectorAll('.form-field').forEach(function (f) {
       f.classList.remove('is-valid', 'is-error');
+      var inp = f.querySelector('input, select, textarea');
+      if (inp) {
+        inp.removeAttribute('aria-invalid');
+      }
+    });
+    checkoutForm.querySelectorAll('.field-error').forEach(function (errEl) {
+      errEl.textContent = '';
     });
 
     openConfirmationModal(true);
   });
 
   // --------------------------------------------------------------------------
-  // Global Escape Key
+  // Global Dialog Keyboard Handler (Tab Focus-Trap + Escape)
   // --------------------------------------------------------------------------
   document.addEventListener('keydown', function (event) {
+    if (event.key === 'Tab' && activeDialogStack.length > 0) {
+      var topEntry = activeDialogStack[activeDialogStack.length - 1];
+      var overlayEl = topEntry && topEntry.el;
+      if (!overlayEl || overlayEl.hidden) return;
+      var focusables = getFocusableElements(overlayEl);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        if (!overlayEl.hasAttribute('tabindex')) {
+          overlayEl.setAttribute('tabindex', '-1');
+        }
+        focusElementSafely(overlayEl);
+        return;
+      }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      var active = document.activeElement;
+      if (!overlayEl.contains(active)) {
+        event.preventDefault();
+        focusElementSafely(event.shiftKey ? last : first);
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        focusElementSafely(last);
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        focusElementSafely(first);
+      } else if (focusables.length === 1) {
+        event.preventDefault();
+        focusElementSafely(first);
+      }
+      return;
+    }
+
     if (event.key === 'Escape') {
-      if (confirmModal && !confirmModal.hidden) closeConfirmationModal(true);
-      if (!productModal.hidden) closeProductModal();
-      if (!cartDrawer.hidden) closeCartDrawer();
-      if (mobileDrawer.classList.contains('is-open')) closeMobileDrawer();
-      if (!cvcTooltip.hidden) {
+      if (activeDialogStack.length > 0) {
+        event.preventDefault();
+        var topDialog = activeDialogStack[activeDialogStack.length - 1];
+        if (topDialog && typeof topDialog.onRequestClose === 'function') {
+          topDialog.onRequestClose();
+        } else if (topDialog && topDialog.el) {
+          deactivateDialog(topDialog.el);
+        }
+        return;
+      }
+      if (cvcTooltip && !cvcTooltip.hidden) {
         cvcPinned = false;
         toggleCvcTooltip(false);
       }
@@ -2268,6 +2690,8 @@
     openProductModal: openProductModal,
     addToCart: addToCart,
     openCartDrawer: openCartDrawer,
+    activateDialog: activateDialog,
+    deactivateDialog: deactivateDialog,
     t: t,
     getCartTotals: calculateTotals,
     setOdometerValue: setOdometerValue

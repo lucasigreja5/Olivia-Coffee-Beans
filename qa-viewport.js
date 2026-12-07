@@ -3,7 +3,7 @@
   'use strict';
 
   var params = new URLSearchParams(window.location.search);
-  if (window.self !== window.top || params.get('qa-embed') === '1') {
+  if (params.get('qa') !== '1' || window.self !== window.top || params.get('qa-embed') === '1') {
     return;
   }
 

@@ -288,6 +288,9 @@
             '<button type="button" class="btn btn--primary quiz-add-match-btn" id="quiz-add-match-btn">' +
               escapeHtml(t('quiz.addMatchBtn', 'ADD MATCH TO CART')) +
             '</button>' +
+            '<button type="button" class="btn btn--outline quiz-customize-btn" id="quiz-customize-btn">' +
+              escapeHtml(t('quiz.customizeBtn', 'CONFIGURE BAG')) +
+            '</button>' +
           '</div>' +
           '<div class="quiz-result-secondary-actions">' +
             '<button type="button" class="quiz-retake-btn" id="quiz-retake-btn">' +
@@ -298,24 +301,63 @@
       '</div>';
   }
 
+  function resetQuizState() {
+    quizState.stepIndex = 0;
+    quizState.showResult = false;
+    quizState.answers = {
+      brewMethod: null,
+      flavorProfile: null,
+      morningCadence: null
+    };
+  }
+
+  function focusQuizInside(targetSelector) {
+    if (!quizModalBody) return;
+    var el = (targetSelector && quizModalBody.querySelector(targetSelector)) ||
+      quizModalBody.querySelector('.quiz-option-card.is-selected') ||
+      quizModalBody.querySelector('.quiz-option-card') ||
+      quizModalBody.querySelector('#quiz-add-match-btn') ||
+      quizCloseBtn;
+    if (el && typeof el.focus === 'function') {
+      try {
+        el.focus({ preventScroll: true });
+      } catch (_) {
+        el.focus();
+      }
+    }
+  }
+
   function openQuizModal() {
     if (!quizModal) return;
+    if (quizState.showResult) {
+      resetQuizState();
+    }
     quizState.isOpen = true;
     renderQuizModal();
-    quizModal.hidden = false;
-    quizModal.setAttribute('aria-hidden', 'false');
-    if (quizCloseBtn) {
-      setTimeout(function () { quizCloseBtn.focus(); }, 40);
+    var app = getApp();
+    if (app && typeof app.activateDialog === 'function') {
+      app.activateDialog(quizModal, quizCloseBtn, closeQuizModal);
+    } else {
+      quizModal.hidden = false;
+      quizModal.setAttribute('aria-hidden', 'false');
+      if (quizCloseBtn) quizCloseBtn.focus();
     }
   }
 
   function closeQuizModal() {
     if (!quizModal || quizModal.hidden) return;
     quizState.isOpen = false;
-    quizModal.hidden = true;
-    quizModal.setAttribute('aria-hidden', 'true');
+    if (quizState.showResult) {
+      resetQuizState();
+    }
+    var app = getApp();
+    if (app && typeof app.deactivateDialog === 'function') {
+      app.deactivateDialog(quizModal);
+    } else {
+      quizModal.hidden = true;
+      quizModal.setAttribute('aria-hidden', 'true');
+    }
     if (window.location.hash.replace(/^#/, '').toLowerCase() === 'quiz') {
-      var app = getApp();
       var fallbackView = document.body.dataset.view || 'home';
       if (app && typeof app.setView === 'function') {
         try {
@@ -334,8 +376,10 @@
         var steps = (M2.quiz && M2.quiz.steps) || [];
         var step = steps[quizState.stepIndex];
         if (step) {
-          quizState.answers[step.id] = optBtn.dataset.quizOption;
+          var chosenOpt = optBtn.dataset.quizOption;
+          quizState.answers[step.id] = chosenOpt;
           renderQuizModal();
+          focusQuizInside('[data-quiz-option="' + chosenOpt.replace(/"/g, '\\"') + '"]');
         }
         return;
       }
@@ -344,6 +388,7 @@
         if (quizState.stepIndex > 0) {
           quizState.stepIndex -= 1;
           renderQuizModal();
+          focusQuizInside('.quiz-option-card.is-selected, .quiz-option-card');
         }
         return;
       }
@@ -354,22 +399,20 @@
         if (!curStep || !quizState.answers[curStep.id]) return;
         if (quizState.stepIndex < allSteps.length - 1) {
           quizState.stepIndex += 1;
+          renderQuizModal();
+          focusQuizInside('.quiz-option-card.is-selected, .quiz-option-card');
         } else {
           quizState.showResult = true;
+          renderQuizModal();
+          focusQuizInside('#quiz-add-match-btn');
         }
-        renderQuizModal();
         return;
       }
 
       if (e.target.closest('#quiz-retake-btn')) {
-        quizState.stepIndex = 0;
-        quizState.showResult = false;
-        quizState.answers = {
-          brewMethod: null,
-          flavorProfile: null,
-          morningCadence: null
-        };
+        resetQuizState();
         renderQuizModal();
+        focusQuizInside('.quiz-option-card');
         return;
       }
 
@@ -402,12 +445,6 @@
   window.addEventListener('ocb:open-quiz', openQuizModal);
   window.addEventListener('ocb:close-quiz', closeQuizModal);
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && quizModal && !quizModal.hidden) {
-      closeQuizModal();
-    }
-  });
-
   // --------------------------------------------------------------------------
   // FEATURE 2: Interactive Our Story Modals (Impact, Zero Waste, Community)
   // --------------------------------------------------------------------------
@@ -428,17 +465,27 @@
   function openStoryModal(modalEl, closeBtnEl, renderFn) {
     if (!modalEl) return;
     if (typeof renderFn === 'function') renderFn();
-    modalEl.hidden = false;
-    modalEl.setAttribute('aria-hidden', 'false');
-    if (closeBtnEl) {
-      setTimeout(function () { closeBtnEl.focus(); }, 40);
+    var app = getApp();
+    if (app && typeof app.activateDialog === 'function') {
+      app.activateDialog(modalEl, closeBtnEl, function () {
+        closeStoryModal(modalEl);
+      });
+    } else {
+      modalEl.hidden = false;
+      modalEl.setAttribute('aria-hidden', 'false');
+      if (closeBtnEl) closeBtnEl.focus();
     }
   }
 
   function closeStoryModal(modalEl) {
     if (!modalEl || modalEl.hidden) return;
-    modalEl.hidden = true;
-    modalEl.setAttribute('aria-hidden', 'true');
+    var app = getApp();
+    if (app && typeof app.deactivateDialog === 'function') {
+      app.deactivateDialog(modalEl);
+    } else {
+      modalEl.hidden = true;
+      modalEl.setAttribute('aria-hidden', 'true');
+    }
   }
 
   function openImpactModal() { openStoryModal(impactModal, impactCloseBtn, renderImpactTracker); }
@@ -455,12 +502,24 @@
   window.addEventListener('ocb:open-community', openCommunityModal);
   window.addEventListener('ocb:close-community', closeCommunityModal);
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    if (impactModal && !impactModal.hidden) closeImpactModal();
-    if (roastingModal && !roastingModal.hidden) closeRoastingModal();
-    if (communityModal && !communityModal.hidden) closeCommunityModal();
-  });
+  function formatBagsValuetext(bags) {
+    var fallback = getLang().indexOf('pt') === 0 ? '{n} pacotes por ano' : '{n} bags per year';
+    var tpl = t('impact.bagsPerYearValuetext', fallback);
+    if (String(tpl).indexOf('{n}') !== -1) {
+      return String(tpl).replace('{n}', String(bags));
+    }
+    return String(bags) + ' ' + tpl;
+  }
+
+  function formatLotDotAria(product) {
+    var name = pickLoc(product && product.name) || '';
+    var fallback = getLang().indexOf('pt') === 0 ? 'Ver {name}' : 'View {name}';
+    var tpl = t('impact.selectLotAria', fallback);
+    if (String(tpl).indexOf('{name}') !== -1) {
+      return String(tpl).replace('{name}', name);
+    }
+    return tpl ? (tpl + ' ' + name).trim() : name;
+  }
 
   function updateImpactMetricsInPlace() {
     var product = getProductById(impactState.selectedLotId);
@@ -470,13 +529,19 @@
 
     var bags = Math.min(11, Math.max(1, parseInt(impactState.bagsPerYear, 10) || 6));
     var lang = getLang();
-    var co2PerBag = (product.lotMetadata && product.lotMetadata.co2OffsetKg) || 1.2;
 
-    var totalCo2 = round1(co2PerBag * bags);
     var totalUsd = round2((lot.extraFarmerUsdPerBag || 0) * bags);
     var totalBrl = round2((lot.extraFarmerBrlPerBag || 0) * bags);
     var totalWater = Math.round((lot.cleanWaterLitersPerBag || 0) * bags);
     var totalSchool = round1((lot.schoolHoursPerBag || 0) * bags);
+
+    var sliderEl = document.getElementById('community-bags-slider');
+    if (sliderEl) {
+      sliderEl.setAttribute('aria-valuemin', '1');
+      sliderEl.setAttribute('aria-valuemax', '11');
+      sliderEl.setAttribute('aria-valuenow', String(bags));
+      sliderEl.setAttribute('aria-valuetext', formatBagsValuetext(bags));
+    }
 
     document.querySelectorAll('[data-impact-bags-val]').forEach(function (el) {
       setOdometerValue(el, String(bags));
@@ -524,7 +589,7 @@
     var dotsHtml = products.map(function (p, idx) {
       var isCurrent = idx === activeIdx;
       return (
-        '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(pickLoc(p.name)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
+        '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(formatLotDotAria(p)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
       );
     }).join('');
 
@@ -532,14 +597,14 @@
       '<div class="impact-lot-switcher" role="region" aria-label="' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '">' +
         '<span class="impact-selector-label">' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '</span>' +
         '<div class="impact-lot-stepper">' +
-          '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="Previous coffee">' +
+          '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="' + escapeHtml(t('impact.prevLotAria', 'Previous coffee')) + '">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
           '</button>' +
           '<div class="impact-step-current">' +
             '<span class="impact-step-name">' + escapeHtml(pickLoc(activeProduct.name)) + '</span>' +
             '<span class="impact-step-count">' + (activeIdx + 1) + ' / ' + products.length + '</span>' +
           '</div>' +
-          '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="Next coffee">' +
+          '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="' + escapeHtml(t('impact.nextLotAria', 'Next coffee')) + '">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
           '</button>' +
         '</div>' +
@@ -555,7 +620,7 @@
           '<label for="' + escapeHtml(sliderId) + '" class="impact-slider-label">' + escapeHtml(t('impact.calculatorBagsLabel', 'Bags per year')) + '</label>' +
           '<strong class="impact-bags-badge"><span data-impact-bags-val>' + bags + '</span></strong>' +
         '</div>' +
-        '<input type="range" id="' + escapeHtml(sliderId) + '" class="impact-slider" min="1" max="11" step="1" value="' + bags + '">' +
+        '<input type="range" id="' + escapeHtml(sliderId) + '" class="impact-slider" min="1" max="11" step="1" value="' + bags + '" aria-valuemin="1" aria-valuemax="11" aria-valuenow="' + bags + '" aria-valuetext="' + escapeHtml(formatBagsValuetext(bags)) + '">' +
         '<div class="impact-slider-scale" aria-hidden="true"><span>1</span><span>6</span><span>11</span></div>' +
       '</div>'
     );
@@ -578,23 +643,24 @@
       return app.setOdometerValue(el, valueStr);
     }
     var str = String(valueStr == null ? '0' : valueStr);
+    el.removeAttribute('aria-label');
     if (!/[0-9]/.test(str)) {
       delete el.dataset.odoShape;
       el.classList.remove('ocb-odo');
-      el.removeAttribute('aria-label');
       el.textContent = str;
       return;
     }
     el.classList.add('ocb-odo');
-    el.setAttribute('aria-label', str);
 
     var chars = str.split('');
     var existingKey = el.dataset.odoShape || '';
     var nextShape = chars.map(function (c) { return /[0-9]/.test(c) ? 'd' : c; }).join('');
+    var srEl = el.querySelector('[data-odo-sr]');
+    var visualEl = el.querySelector('.ocb-odo-visual');
 
-    if (existingKey !== nextShape) {
+    if (existingKey !== nextShape || !srEl || !visualEl) {
       el.dataset.odoShape = nextShape;
-      el.innerHTML = chars.map(function (c, idx) {
+      var visualHtml = chars.map(function (c, idx) {
         if (!/[0-9]/.test(c)) {
           return '<span class="ocb-odo-static">' + escapeHtml(c) + '</span>';
         }
@@ -608,9 +674,17 @@
         );
       }).join('');
 
+      el.innerHTML =
+        '<span class="sr-only" data-odo-sr="1"></span>' +
+        '<span class="ocb-odo-visual" aria-hidden="true">' + visualHtml + '</span>';
+
+      srEl = el.querySelector('[data-odo-sr]');
+      if (srEl) srEl.textContent = str;
+
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          var tracks = el.querySelectorAll('.ocb-odo-track');
+          var vEl = el.querySelector('.ocb-odo-visual') || el;
+          var tracks = vEl.querySelectorAll('.ocb-odo-track');
           var tIdx = 0;
           chars.forEach(function (c) {
             if (/[0-9]/.test(c) && tracks[tIdx]) {
@@ -623,7 +697,8 @@
       return;
     }
 
-    var tracks = el.querySelectorAll('.ocb-odo-track');
+    srEl.textContent = str;
+    var tracks = visualEl.querySelectorAll('.ocb-odo-track');
     var tIdx = 0;
     chars.forEach(function (c) {
       if (/[0-9]/.test(c) && tracks[tIdx]) {
@@ -649,7 +724,7 @@
       var dotsHtml = ctx.products.map(function (p, idx) {
         var isCurrent = idx === activeIdx;
         return (
-          '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(pickLoc(p.name)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
+          '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(formatLotDotAria(p)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
         );
       }).join('');
 
@@ -658,14 +733,14 @@
           '<div class="impact-lot-switcher" role="region" aria-label="' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '">' +
             '<span class="impact-selector-label">' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '</span>' +
             '<div class="impact-lot-stepper">' +
-              '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="Previous coffee">' +
+              '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="' + escapeHtml(t('impact.prevLotAria', 'Previous coffee')) + '">' +
                 '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
               '</button>' +
               '<div class="impact-step-current">' +
                 '<span class="impact-step-name" data-impact-step-name></span>' +
                 '<span class="impact-step-count"><span class="ocb-odo" data-impact-step-idx></span> / ' + ctx.products.length + '</span>' +
               '</div>' +
-              '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="Next coffee">' +
+              '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="' + escapeHtml(t('impact.nextLotAria', 'Next coffee')) + '">' +
                 '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
               '</button>' +
             '</div>' +
@@ -772,7 +847,7 @@
     var dotsHtml = products.map(function (p, idx) {
       var isCurrent = idx === activeIdx;
       return (
-        '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(pickLoc(p.name)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
+        '<button type="button" class="impact-lot-dot' + (isCurrent ? ' is-active' : '') + '" data-impact-lot="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(formatLotDotAria(p)) + '" aria-pressed="' + String(isCurrent) + '"></button>'
       );
     }).join('');
 
@@ -780,14 +855,14 @@
       '<div class="impact-lot-switcher" role="region" aria-label="' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '">' +
         '<span class="impact-selector-label">' + escapeHtml(t('impact.selectLotLabel', 'Select a Roast to View Stats')) + '</span>' +
         '<div class="impact-lot-stepper">' +
-          '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="Previous coffee">' +
+          '<button type="button" class="impact-step-btn" data-impact-step="-1" aria-label="' + escapeHtml(t('impact.prevLotAria', 'Previous coffee')) + '">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
           '</button>' +
           '<div class="impact-step-current">' +
             '<span class="impact-step-name" data-impact-step-name></span>' +
             '<span class="impact-step-count"><span class="ocb-odo" data-impact-step-idx></span> / ' + products.length + '</span>' +
           '</div>' +
-          '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="Next coffee">' +
+          '<button type="button" class="impact-step-btn" data-impact-step="1" aria-label="' + escapeHtml(t('impact.nextLotAria', 'Next coffee')) + '">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
           '</button>' +
         '</div>' +
@@ -914,15 +989,15 @@
               '<div class="impact-metrics-grid impact-metrics-grid--row">' +
                 '<div class="impact-metric-card">' +
                   '<span class="impact-metric-label">' + escapeHtml(t('impact.extraIncomeLabel', 'Extra Farmer Income vs. Commodity')) + '</span>' +
-                  '<strong class="impact-metric-value" id="community-metric-income"></strong>' +
+                  '<strong class="impact-metric-value" id="community-metric-income" aria-live="polite"></strong>' +
                 '</div>' +
                 '<div class="impact-metric-card">' +
                   '<span class="impact-metric-label">' + escapeHtml(t('impact.cleanWaterLabel', 'Clean Water Filtered')) + '</span>' +
-                  '<strong class="impact-metric-value" id="community-metric-water"></strong>' +
+                  '<strong class="impact-metric-value" id="community-metric-water" aria-live="polite"></strong>' +
                 '</div>' +
                 '<div class="impact-metric-card">' +
                   '<span class="impact-metric-label">' + escapeHtml(t('impact.schoolHoursLabel', 'Rural School Funding')) + '</span>' +
-                  '<strong class="impact-metric-value" id="community-metric-school"></strong>' +
+                  '<strong class="impact-metric-value" id="community-metric-school" aria-live="polite"></strong>' +
                 '</div>' +
               '</div>' +
             '</aside>' +
@@ -1474,6 +1549,12 @@
     renderCaseStudy();
     if (quizState.isOpen) {
       renderQuizModal();
+    }
+    if (roastingModal && !roastingModal.hidden) {
+      renderRoastingModal();
+    }
+    if (communityModal && !communityModal.hidden) {
+      renderCommunityModal();
     }
   }
 
