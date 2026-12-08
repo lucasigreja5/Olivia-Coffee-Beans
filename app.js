@@ -2,7 +2,6 @@
   'use strict';
 
   var STORAGE_KEY = 'ocb_state_v1';
-  // TODO(v1.0): Decide whether to restore or permanently remove Beginner Brewing Guides, FAQ, and Case Study (re-add 'case-study' here if restoring)
   var VALID_VIEWS = ['home', 'features', 'cart', 'confirmation'];
 
   var CATALOG = window.OCB_CATALOG || {};

@@ -1,6 +1,6 @@
 # Conversation & Release History — Olívia's Coffee Beans
 
-Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v0.7`.
+Chronological summary of design alignment, feature milestones, generated media assets, and browser QA verification from initial Figma build through `v1.0`.
 
 ---
 
@@ -113,4 +113,9 @@ Chronological summary of design alignment, feature milestones, generated media a
   - **Checkout, Cart, Quiz & QA Gating:** Gated `#ocb-qa-bar` behind `?qa=1`; prevented post-purchase cart re-seeding (`state.userEmptiedCart`); fixed invalid `'espresso'` default/seed grind IDs to `'whole-bean'`; added synced `#checkout-promo-wrap`, `#checkout-empty-notice[role="alert"]`, `aria-invalid`/`aria-describedby` error linking, and focus retention on qty/item/promo actions; restored `#quiz-customize-btn` and clean quiz resets; localized remaining PT-BR attributes; and bumped `footer.version` to `'Olívia Coffee Beans v0.7'`.
 - **Browser QA (`http://localhost:8765/#home`):** Verified across Desktop (`1440×900`), Tablet (`820×1180`), and Mobile (`390×844`) in `EN` and `PT-BR` with `0` console errors, `0` failed requests, and `0` horizontal overflow.
 - **Handoff Refresh:** Updated `HANDOFF.md`, `docs/CONVERSATION_HISTORY.md`, and sanitized `docs/history/conversation_log.json`, verified clean privacy scan, committed locally on `main`, and archived `Olivia Coffee Beans-v0.7-071226-<HHMM>.zip`.
+
+## `v1.0` (2026-12-08) — Production Release Cleanup & Release Tag
+- **Production Cleanup (`index.html`, `app.js`, `data/i18n.js`):** Deleted `qa-viewport.js` and removed its `<script>` tag and pre-release `TODO(v1.0)` HTML comments/blocks (Case Study, Beginner Brewing Guides, FAQ) and JS comment; updated all stylesheet/script cache-busting query params to `?v=1.0`; updated EN and PT-BR footer version strings to `'Olívia Coffee Beans v1.0'`.
+- **Browser QA (`http://localhost:8765/?qa=1#home`):** Verified Desktop (`1440×900`) and Mobile (`390×844`) in `EN` and `PT-BR` with `0` console errors, `0` failed HTTP requests, `#ocb-qa-bar` absent even with `?qa=1`, `v1.0` footer displayed, and `0` horizontal overflow across views and modals.
+- **Docs & Git Tag (`HANDOFF.md`, `docs/CONVERSATION_HISTORY.md`):** Updated handoff & history docs for `v1.0` and tagged release `v1.0` on `main`.
 

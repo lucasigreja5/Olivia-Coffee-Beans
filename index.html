@@ -9,16 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Lato:wght@400;500;700;900&family=Merriweather:wght@700&family=Playfair+Display:ital,wght@1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=0.5.3">
-  <link rel="stylesheet" href="m2-styles.css?v=0.5.3">
-  <link rel="stylesheet" href="v05-redesign.css?v=0.5.3">
-  <script src="data/products.js?v=0.5.3" defer></script>
-  <script src="data/i18n.js?v=0.5.3" defer></script>
-  <script src="data/m2-data.js?v=0.5.3" defer></script>
-  <script src="app.js?v=0.5.3" defer></script>
-  <script src="m2-features.js?v=0.5.3" defer></script>
-  <!-- TODO(v1.0): Remove QA viewport switcher before v1.0 production release -->
-  <script src="qa-viewport.js?v=0.5.3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=1.0">
+  <link rel="stylesheet" href="m2-styles.css?v=1.0">
+  <link rel="stylesheet" href="v05-redesign.css?v=1.0">
+  <script src="data/products.js?v=1.0" defer></script>
+  <script src="data/i18n.js?v=1.0" defer></script>
+  <script src="data/m2-data.js?v=1.0" defer></script>
+  <script src="app.js?v=1.0" defer></script>
+  <script src="m2-features.js?v=1.0" defer></script>
 </head>
 <body data-view="home">
   <a class="skip-link" href="#app-main" data-i18n="common.skipToContent">Skip to main content</a>
@@ -33,7 +31,6 @@
         <a href="#home" class="nav-link is-active" data-nav="home" data-i18n="nav.home">HOME</a>
         <a href="#featured-roasts" class="nav-link" data-nav="roasts" data-i18n="nav.shop">ROASTS</a>
         <a href="#features" class="nav-link" data-nav="features" data-i18n="nav.features">OUR STORY</a>
-        <!-- TODO(v1.0): Decide whether to restore or permanently remove Case Study (<a href="#case-study" class="nav-link" data-nav="case-study" data-i18n="nav.caseStudy">CASE STUDY</a>) -->
         <button type="button" class="nav-link nav-cart-btn" id="header-cart-btn" data-action="open-cart-drawer" data-i18n-aria="nav.openCartAria" aria-label="Open shopping cart drawer">
           <span data-i18n="nav.cart">CART</span> <span class="nav-cart-count" id="nav-cart-count" hidden>(0)</span>
         </button>
@@ -63,7 +60,6 @@
         <a href="#home" class="drawer-link" data-nav="home" data-i18n="nav.home">HOME</a>
         <a href="#featured-roasts" class="drawer-link" data-nav="roasts" data-i18n="nav.shop">ROASTS</a>
         <a href="#features" class="drawer-link" data-nav="features" data-i18n="nav.features">OUR STORY</a>
-        <!-- TODO(v1.0): Decide whether to restore or permanently remove Case Study (<a href="#case-study" class="drawer-link" data-nav="case-study" data-i18n="nav.caseStudy">CASE STUDY</a>) -->
         <button type="button" class="drawer-link drawer-cart-btn" id="drawer-cart-btn" data-action="open-cart-drawer" data-i18n-aria="nav.openCartAria" aria-label="Open shopping cart drawer">
           <span data-i18n="nav.cart">CART</span> <span class="drawer-cart-count" id="drawer-cart-count" hidden>(0)</span>
         </button>
@@ -203,23 +199,6 @@
         </div>
       </section>
 
-      <!-- TODO(v1.0): Decide whether to restore or permanently remove BEGINNER BREWING GUIDES
-      <section class="home-section brew-guide-section" aria-labelledby="brew-heading">
-        <div class="section-inner">
-          <header class="section-header">
-            <p class="section-eyebrow" data-i18n="brewing.eyebrow">DIAL IT IN AT HOME</p>
-            <h2 id="brew-heading" class="section-title" data-i18n="brewing.title">BEGINNER BREWING GUIDES</h2>
-            <p class="section-subtitle" data-i18n="brewing.subtitle">
-              Simple, foolproof recipes tuned for our Brazilian roasts across your favorite brewer.
-            </p>
-          </header>
-
-          <div class="brew-tabs" id="brew-tabs" role="tablist" data-i18n-aria="brewing.tabAria" aria-label="Brewing method selection"></div>
-          <div class="brew-guide-panel" id="brew-guide-panel" role="tabpanel"></div>
-        </div>
-      </section>
-      -->
-
       <!-- Below the fold: Reviews -->
       <section class="home-section reviews-section" aria-labelledby="reviews-heading">
         <div class="section-inner">
@@ -230,22 +209,6 @@
           <div class="reviews-grid" id="reviews-grid"></div>
         </div>
       </section>
-
-      <!-- TODO(v1.0): Decide whether to restore or permanently remove FREQUENTLY ASKED QUESTIONS
-      <section class="home-section faq-section" aria-labelledby="faq-heading">
-        <div class="section-inner">
-          <header class="section-header">
-            <p class="section-eyebrow" data-i18n="faq.eyebrow">GOOD TO KNOW</p>
-            <h2 id="faq-heading" class="section-title" data-i18n="faq.title">FREQUENTLY ASKED QUESTIONS</h2>
-            <p class="section-subtitle" data-i18n="faq.subtitle">
-              Everything about roast-to-order freshness, grind selection, subscriptions, and compostable bags.
-            </p>
-          </header>
-
-          <div class="faq-list" id="faq-list"></div>
-        </div>
-      </section>
-      -->
     </section>
 
     <!-- VIEW 3: PRODUCT DETAILS / FEATURES -->
@@ -416,25 +379,6 @@
         </form>
       </div>
     </section>
-
-    <!-- TODO(v1.0): Decide whether to restore or permanently remove VIEW 6: UX/UI CASE STUDY
-    <section id="view-case-study" class="view view--case-study" data-view="case-study" aria-labelledby="case-study-heading" hidden>
-      <div class="case-study-shell">
-        <header class="cs-hero">
-          <p class="cs-eyebrow" data-i18n="caseStudy.eyebrow">UX &amp; FRONT-END PORTFOLIO CASE STUDY</p>
-          <h1 id="case-study-heading" class="cs-title" data-i18n="caseStudy.title">DESIGNING OLÍVIA COFFEE BEANS</h1>
-          <p class="cs-subtitle" data-i18n="caseStudy.subtitle">
-            How a Figma eco-coffee prototype evolved into a bilingual, traceable DTC storefront built around real buyer pain points.
-          </p>
-          <div class="cs-hero-actions">
-            <a href="#shop" class="btn btn--accent" data-nav="shop" data-i18n="caseStudy.backToStoreBtn">EXPLORE LIVE STOREFRONT</a>
-            <button type="button" class="btn btn--outline-cream btn--outline-secondary" data-action="open-quiz" data-i18n="caseStudy.tryQuizBtn">TRY THE COFFEE QUIZ</button>
-          </div>
-        </header>
-        <div class="case-study-content" id="case-study-content"></div>
-      </div>
-    </section>
-    -->
   </main>
 
   <!-- SHARED SITE FOOTER -->
@@ -461,7 +405,7 @@
 
     <div class="footer-bottom">
       <p class="footer-copy" data-i18n="footer.copyright">© 2026 Olívia Coffee Beans. All rights reserved.</p>
-      <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v0.7</span></p>
+      <p class="footer-attribution"><span data-i18n="footer.version">Olívia Coffee Beans v1.0</span></p>
     </div>
   </footer>
 

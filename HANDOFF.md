@@ -1,15 +1,21 @@
-# Olívia's Coffee Beans — Cross-Machine Handoff (`v0.7`)
+# Olívia's Coffee Beans — Cross-Machine Handoff (`v1.0`)
 
 - **Project:** Olívia's Coffee Beans E-Commerce Storefront
-- **Current Version:** `v0.7` (`v0.4.3` preserved in `versions/v0.4.3/` and Git tag `v0.4.3`)
-- **Status:** Active `v0.7` WCAG accessibility, contrast, focus management, tap targets & usability release — builds on `v0.6.1` editorial motion, odometers, and lean footer with shared dialog focus traps/background `inert`, screen-reader odometer parity, WCAG AA contrast/typography floor, `>= 34–44px` tap targets, `?qa=1` QA-bar gating, checkout promo sync, and bilingual `EN` / `PT-BR` accessibility fixes verified across Desktop, Tablet, and Mobile.
+- **Current Version:** `v1.0` (`v0.4.3` preserved in `versions/v0.4.3/` and Git tag `v0.4.3`; `v1.0` tagged on `main`)
+- **Status:** **Version `1.0` Production Release** — Bilingual (`EN` / `PT-BR`) specialty coffee DTC storefront with full WCAG 2.1/2.2 accessibility & contrast compliance, sleek editorial motion & slot-machine odometers, seamless `4:3` studio photography, and clean GitHub Pages production bundle (`qa-viewport.js` and pre-`v1.0` archived blocks removed, assets versioned `?v=1.0`).
 - **Branch / Origin:** `main` (`https://github.com/lucasigreja5/Olivia-Coffee-Beans.git`)
 - **Primary Figma Design:** [Olívia's Coffee Beans Ecom v1](https://www.figma.com/design/V78KcA8hZVRIvB6y1Hh7T4/Ol%C3%ADvia-s-Coffee-Beans-Ecom-v1) (`ProductCard`: `141:1687`, `LanguageToggle`: `485:1473`)
 - **Architecture:** Zero-build static storefront (`HTML5` + `CSS3` + vanilla ES6 `JavaScript`) configured for GitHub Pages deployment.
 
 ---
 
-## 0. Latest Changes (`v0.5.6` → `v0.7`)
+## 0. Latest Changes (`v0.5.6` → `v1.0`)
+
+- **`v1.0` Production Release Cleanup & Release Tag (2026-12-08):**
+  - Removed pre-release `qa-viewport.js` file and its `<script>` tag from `index.html`.
+  - Removed all archived `TODO(v1.0)` HTML comments/sections (Case Study links/view, Beginner Brewing Guides, FAQ) and `app.js` `TODO(v1.0)` comment.
+  - Bumped all stylesheet/script cache-busting query strings (`?v=1.0`) and EN/PT-BR footer version strings to `'Olívia Coffee Beans v1.0'`.
+  - Verified live site cleanly in headless Chromium across Desktop (`1440×900`) and Mobile (`390×844`) in `EN` and `PT-BR`, committed to `main`, and created annotated Git tag `v1.0`.
 
 - **`v0.7` WCAG Accessibility, Focus Management, Contrast & Usability Audit Fixes (`1c27b46`, 2026-12-07):**
   - **Landmarks, Skip Link & Shared Dialog Management (`index.html`, `app.js`, `m2-features.js`):** Moved `#site-footer` (`contentinfo`) and `#view-confirmation` outside `<main id="app-main" tabindex="-1">`, localized `.skip-link`, added `OCB_APP.activateDialog` / `deactivateDialog` across all 8 dialogs/drawers (`inert` background landmarks, scroll lock, `Tab`/`Shift+Tab` focus trap, `Escape`, trigger focus restore), and gave `#mobile-drawer` `role="dialog"`, `aria-modal="true"`, and `hidden`.
@@ -48,21 +54,20 @@
 
 | Path | Purpose |
 | :--- | :--- |
-| `index.html` | Multi-view SPA shell (`#view-home` with `#featured-roasts` / `#home-quiz-banner` / `.benefits-section`, `#view-features`, `#view-cart`, top-level `#view-confirmation` modal & `#site-footer`), floating pill header (`v0.7`), `#product-modal` (`.pm-slider-stage`), `#quiz-modal`, story modals (`#impact-modal`, `#roasting-modal`, `#community-modal`), `#cart-drawer`, and archived `TODO(v1.0)` sections |
+| `index.html` | Multi-view SPA shell (`#view-home` with `#featured-roasts` / `#home-quiz-banner` / `.benefits-section`, `#view-features`, `#view-cart`, top-level `#view-confirmation` modal & `#site-footer`), floating pill header (`?v=1.0` assets, `v1.0` footer), `#product-modal` (`.pm-slider-stage`), `#quiz-modal`, and story modals (`#impact-modal`, `#roasting-modal`, `#community-modal`, `#cart-drawer`) |
 | `styles.css` | Core Figma Style Guides tokens (`:root`), responsive typography/grids, base section/view layout, `1:1` Product Card & Review Card styling, modals, drawer, and footer |
 | `m2-styles.css` | Styles for Coffee Match Quiz, Brew Social Equity banner, Farm-to-Cup Origin Impact Tracker, Our Story category modals, and archived Case Study components |
-| `v05-redesign.css` | `v0.5`–`v0.6.1` Editorial Flagship + Liquid-Glass, Motion & Responsive layer: floating pill header, scroll-condensed navbar, hero parallax/choreography, odometer digit reels & slider animations, `#featured-roasts`, `#view-features` masthead & 3-card chapter grid, `#view-cart` & `#view-confirmation` modal, widened `#community-modal`, lean editorial footer (`Section 23`), and responsive adaptability |
+| `v05-redesign.css` | `v0.5`–`v1.0` Editorial Flagship + Liquid-Glass, Motion, Contrast & Accessibility layer: floating pill header, hero scrim, scroll-condensed navbar, hero parallax/choreography, odometer digit reels & slider animations, `#featured-roasts`, `#view-features` masthead & 3-card chapter grid, `#view-cart` & `#view-confirmation` modal, widened `#community-modal`, lean editorial footer (`Section 23`), and WCAG AA fixes (`Section 24`) |
 | `app.js` | Hash routing, smooth **Roasts** scroll to `#featured-roasts`, state persistence (`localStorage` key `ocb_state_v1`), `EN` / `PT-BR` i18n renderer, 7-SKU catalog & rendering, `setOdometerValue()` animations, `syncScrollMotion()`, product configurator + animated bag-size slider, cart drawer + `triggerCartPop()`, promo logic, checkout + confirmation modal, reveal observer, and customer review cards |
 | `m2-features.js` | Coffee Match Quiz (`#quiz-modal`), in-place Origin & Impact Tracker (`#impact-modal`), Roasting (`#roasting-modal`), and Community (`#community-modal`) DOM updates with rolling odometer metrics, and Case Study specimen hooks |
 | `data/products.js` | `window.OCB_CATALOG`: 7 Brazilian specialty coffee SKUs (`starter-pack` / **Olívia House Espresso**, `cerrado-gold`, `serra-verde`, `chapada-decaf`, `mantiqueira-bloom`, `discovery-flight`, `pourover-flight`), bag/grind/cadence rules, customer reviews (`rev-1`..`rev-3` with portraits), plus archived FAQ & brewing guide data |
 | `data/i18n.js` | `window.OCB_I18N` and `window.OCB_FORMAT_PRICE` (`en` USD `$` and `pt-BR` BRL `R$`) |
 | `data/m2-data.js` | `window.OCB_M2` deterministic quiz recommendations and 5-lot impact telemetry |
-| `qa-viewport.js` | Pre-`v1.0` floating `QA Full / Tablet (768px) / Mobile (402px)` preview toolbar (`TODO(v1.0)` removal) |
 | `assets/` | Images/SVGs (Figma UI icons, switches, checkboxes, stars, logos, wider `4:3` studio coffee pouch & flight photos including `500g`/`1kg` variants, full-bleed hero photography `Gemini_Generated_Image_24vxko24vxko24vx.jpg`, roastery quiz banner, `roasts-bg-texture.jpg`, aerial solar farm hero, golden-hour story photography, and 3 customer portrait `.jpg` files) |
 | `versions/` | Lean historical archives (`v0.1` through `v0.4.3` + `shared-legacy-assets/` & `README.md`) for reconstructing prior builds without duplicating `assets/` |
 | `.github/workflows/` | GitHub Pages CI/CD workflows (`static.yml`, `jekyll-gh-pages.yml`) |
 | `HANDOFF.md` | This cross-machine handoff guide |
-| `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v0.7`) |
+| `docs/CONVERSATION_HISTORY.md` | Chronological release & decision log (`v0.1` -> `v1.0`) |
 | `docs/V05_NOTES.md` | `v0.5` design review notes & section-by-section iteration queue |
 | `docs/WALKTHROUGH.md` | Sanitized milestone & verification walkthrough |
 | `docs/history/conversation_log.json` | Sanitized `USER_INPUT` / `PLANNER_RESPONSE` conversation transcript |
@@ -81,25 +86,24 @@
 
 ---
 
-## 3. Explicit `TODO(v1.0)` Decision & Cleanup Checklist
+## 3. `v1.0` Release Checklist (Completed)
 
-Before shipping **`v1.0`**, review and decide on these intentionally preserved items:
+All pre-`v1.0` decisions have been finalized and resolved for **`v1.0`**:
 
-- [ ] **Beginner Brewing Guides** (`.brew-guide-section` in `index.html`, tab handlers in `app.js`, guide items in `data/products.js`): decide whether to restore to `#home` or delete permanently.
-- [ ] **Frequently Asked Questions** (`.faq-section` in `index.html`, accordion renderer in `app.js`, FAQ items in `data/products.js`): decide whether to restore to `#home` or delete permanently.
-- [ ] **UX/UI Case Study** (`#view-case-study`, `data-nav="case-study"` nav/drawer/footer links, `#case-study` route fallback in `app.js`, `.review-card--dark` specimen CSS): decide whether to restore or permanently remove.
-- [x] **Footer Version String Sync:** Updated `footer.version` in `index.html` and `data/i18n.js` to `'Olívia Coffee Beans v0.7'`.
-- [ ] **Remove QA Viewport Switcher:** Gated behind `?qa=1` in `v0.7`; remove `<script src="qa-viewport.js">` from `index.html` and delete `qa-viewport.js` prior to public `v1.0` release.
+- [x] **Beginner Brewing Guides:** Permanently retired commented `.brew-guide-section` HTML block from `index.html`.
+- [x] **Frequently Asked Questions:** Permanently retired commented `.faq-section` HTML block from `index.html`.
+- [x] **UX/UI Case Study:** Permanently retired `#view-case-study` HTML block and nav/drawer `TODO(v1.0)` comments from `index.html` and `app.js`.
+- [x] **Footer Version & Cache-Busting Sync:** Updated asset query params to `?v=1.0` in `index.html` and `footer.version` in `index.html` and `data/i18n.js` to `'Olívia Coffee Beans v1.0'`.
+- [x] **Remove QA Viewport Switcher:** Deleted `qa-viewport.js` and removed its `<script>` tag from `index.html`.
 
 ---
 
-## 4. Next Steps
+## 4. Publishing `v1.0` to Remote (`origin/main`)
 
-1. **Sync `v0.7` & Handoff Commit to Remote (`origin/main`):**
-   - `v0.7` (`1c27b46`) and the updated handoff docs commit are committed locally on `main`; run `git push origin main` when ready to publish to GitHub Pages.
-2. **Polish Remaining `v0.5`/`v0.6` Assets & Sections (`docs/V05_NOTES.md`):**
-   - Clean up any unused intermediate hero/story assets once verified (`hero-banner-fullbleed.jpg`, `hero-banner-mobile.jpg`, legacy `story-*.png`).
-3. **Pre-`v1.0` Decisions & Cleanup:** Resolve the remaining `TODO(v1.0)` checklist items in Section 3 (archived Brewing Guides, FAQ, Case Study, and `qa-viewport.js`) prior to shipping `v1.0`.
+1. **Push Commit & Tag to GitHub:**
+   - `v1.0` is committed and tagged locally on `main`; run `git push origin main --tags` to publish to GitHub and trigger GitHub Pages deployment.
+2. **Optional Asset Sweep:**
+   - Remove any unused legacy image files in `assets/` if desired in a future maintenance pass (`hero-banner-fullbleed.jpg`, `hero-banner-mobile.jpg`, legacy `story-*.png`).
 
 ---
 
